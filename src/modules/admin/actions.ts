@@ -4,7 +4,16 @@ import { and, eq, sql } from "drizzle-orm";
 import { z } from "zod";
 
 import { db } from "@/db";
-import { brands, dealerships, models, platformSettings, profiles, promotionPlans, reports, vehicles } from "@/db/schema";
+import {
+  brands,
+  dealerships,
+  models,
+  platformSettings,
+  profiles,
+  promotionPlans,
+  reports,
+  vehicles,
+} from "@/db/schema";
 import { getSupabaseAdmin } from "@/lib/supabase/admin";
 import { ACCOUNT_STATUSES, BODY_TYPE_VALUES, PROMOTION_TYPES, REPORT_STATUSES, USER_ROLES } from "@/lib/enums";
 import { slugify } from "@/lib/slug";
@@ -53,7 +62,11 @@ export const grantPromotionAction = createAction(
   {
     auth: "admin",
     rateLimit: "admin",
-    schema: z.object({ vehicleId: z.string().uuid(), type: z.enum(PROMOTION_TYPES), days: z.coerce.number().int().min(1).max(365) }),
+    schema: z.object({
+      vehicleId: z.string().uuid(),
+      type: z.enum(PROMOTION_TYPES),
+      days: z.coerce.number().int().min(1).max(365),
+    }),
   },
   async ({ vehicleId, type, days }, { user }) => {
     const [v] = await db.select({ status: vehicles.status }).from(vehicles).where(eq(vehicles.id, vehicleId)).limit(1);
@@ -64,7 +77,11 @@ export const grantPromotionAction = createAction(
 );
 
 export const revokePromotionAction = createAction(
-  { auth: "admin", rateLimit: "admin", schema: z.object({ vehicleId: z.string().uuid(), type: z.enum(PROMOTION_TYPES) }) },
+  {
+    auth: "admin",
+    rateLimit: "admin",
+    schema: z.object({ vehicleId: z.string().uuid(), type: z.enum(PROMOTION_TYPES) }),
+  },
   async ({ vehicleId, type }, { user }) => {
     await revokePromotion(user.id, vehicleId, type);
     return { ok: true };
@@ -80,7 +97,13 @@ export const updateUserRoleAction = createAction(
     const [before] = await db.select({ role: profiles.role }).from(profiles).where(eq(profiles.id, userId)).limit(1);
     if (!before) throw new AppError("NOT_FOUND");
     await db.update(profiles).set({ role }).where(eq(profiles.id, userId));
-    await logAudit({ actorId: user.id, action: "user.role", entityType: "user", entityId: userId, metadata: { from: before.role, to: role } });
+    await logAudit({
+      actorId: user.id,
+      action: "user.role",
+      entityType: "user",
+      entityId: userId,
+      metadata: { from: before.role, to: role },
+    });
     return { ok: true };
   },
 );
@@ -89,7 +112,11 @@ export const updateUserStatusAction = createAction(
   {
     auth: "staff",
     rateLimit: "admin",
-    schema: z.object({ userId: z.string().uuid(), status: z.enum(ACCOUNT_STATUSES), reason: z.string().trim().max(500).optional() }),
+    schema: z.object({
+      userId: z.string().uuid(),
+      status: z.enum(ACCOUNT_STATUSES),
+      reason: z.string().trim().max(500).optional(),
+    }),
   },
   async ({ userId, status, reason: r }, { user }) => {
     if (userId === user.id) throw new AppError("FORBIDDEN");
@@ -99,11 +126,16 @@ export const updateUserStatusAction = createAction(
     if (target.role !== "user" && user.role !== "admin") throw new AppError("FORBIDDEN");
     if (status === "banned" && user.role !== "admin") throw new AppError("FORBIDDEN");
 
-    await db.update(profiles).set({ status, statusReason: status === "active" ? null : (r ?? null) }).where(eq(profiles.id, userId));
+    await db
+      .update(profiles)
+      .set({ status, statusReason: status === "active" ? null : (r ?? null) })
+      .where(eq(profiles.id, userId));
 
     // Revoke sessions for banned users and hide their live listings.
     const supabase = getSupabaseAdmin();
-    await supabase.auth.admin.updateUserById(userId, { ban_duration: status === "banned" ? "876000h" : "none" }).catch(() => undefined);
+    await supabase.auth.admin
+      .updateUserById(userId, { ban_duration: status === "banned" ? "876000h" : "none" })
+      .catch(() => undefined);
     if (status !== "active") {
       const paused = await db
         .update(vehicles)
@@ -115,7 +147,13 @@ export const updateUserStatusAction = createAction(
         await syncVehiclesToSearch(paused.map((p) => p.id));
       }
     }
-    await logAudit({ actorId: user.id, action: `user.${status}`, entityType: "user", entityId: userId, metadata: { reason: r ?? null } });
+    await logAudit({
+      actorId: user.id,
+      action: `user.${status}`,
+      entityType: "user",
+      entityId: userId,
+      metadata: { reason: r ?? null },
+    });
     return { ok: true };
   },
 );
@@ -133,15 +171,26 @@ export const reviewDealershipAction = createAction(
     }),
   },
   async ({ dealershipId, decision, reason: r }, { user }) => {
-    if (decision !== "verify" && (!r || r.length < 3)) throw new AppError("VALIDATION", undefined, { fields: { reason: ["too_short"] } });
+    if (decision !== "verify" && (!r || r.length < 3))
+      throw new AppError("VALIDATION", undefined, { fields: { reason: ["too_short"] } });
     const status = decision === "verify" ? "verified" : decision === "reject" ? "rejected" : "suspended";
     const [d] = await db
       .update(dealerships)
-      .set({ status, statusReason: decision === "verify" ? null : r, verifiedAt: decision === "verify" ? sql`now()` : null })
+      .set({
+        status,
+        statusReason: decision === "verify" ? null : r,
+        verifiedAt: decision === "verify" ? sql`now()` : null,
+      })
       .where(eq(dealerships.id, dealershipId))
       .returning({ ownerId: dealerships.ownerId, name: dealerships.name, slug: dealerships.slug });
     if (!d) throw new AppError("NOT_FOUND");
-    await logAudit({ actorId: user.id, action: `dealership.${decision}`, entityType: "dealership", entityId: dealershipId, metadata: { reason: r ?? null } });
+    await logAudit({
+      actorId: user.id,
+      action: `dealership.${decision}`,
+      entityType: "dealership",
+      entityId: dealershipId,
+      metadata: { reason: r ?? null },
+    });
     await notify({
       userId: d.ownerId,
       type: decision === "verify" ? "dealership_verified" : "dealership_rejected",
@@ -152,7 +201,10 @@ export const reviewDealershipAction = createAction(
     await invalidateTag("dealers");
     await invalidateTag(`dealer:${d.slug}`);
     // Dealer badges appear on listings → refresh listing caches & index.
-    const inv = await db.select({ id: vehicles.id, number: vehicles.number }).from(vehicles).where(eq(vehicles.dealershipId, dealershipId));
+    const inv = await db
+      .select({ id: vehicles.id, number: vehicles.number })
+      .from(vehicles)
+      .where(eq(vehicles.dealershipId, dealershipId));
     if (inv.length) {
       await invalidateVehicleCaches(inv.map((v) => v.number));
       await syncVehiclesToSearch(inv.map((v) => v.id));
@@ -167,7 +219,11 @@ export const updateReportAction = createAction(
   {
     auth: "staff",
     rateLimit: "admin",
-    schema: z.object({ reportId: z.string().uuid(), status: z.enum(REPORT_STATUSES), note: z.string().trim().max(1000).optional() }),
+    schema: z.object({
+      reportId: z.string().uuid(),
+      status: z.enum(REPORT_STATUSES),
+      note: z.string().trim().max(1000).optional(),
+    }),
   },
   async ({ reportId, status, note }, { user }) => {
     const [r] = await db
@@ -176,7 +232,13 @@ export const updateReportAction = createAction(
       .where(eq(reports.id, reportId))
       .returning({ reporterId: reports.reporterId });
     if (!r) throw new AppError("NOT_FOUND");
-    await logAudit({ actorId: user.id, action: `report.${status}`, entityType: "report", entityId: reportId, metadata: { note: note ?? null } });
+    await logAudit({
+      actorId: user.id,
+      action: `report.${status}`,
+      entityType: "report",
+      entityId: reportId,
+      metadata: { note: note ?? null },
+    });
     if (status === "resolved" && r.reporterId) {
       await notify({ userId: r.reporterId, type: "report_resolved", link: null });
     }
@@ -186,7 +248,11 @@ export const updateReportAction = createAction(
 
 /* ------------------------------------------------------------------ Plans */
 
-const localized = z.object({ uz: z.string().trim().min(2).max(120), ru: z.string().trim().min(2).max(120), en: z.string().trim().min(2).max(120) });
+const localized = z.object({
+  uz: z.string().trim().min(2).max(120),
+  ru: z.string().trim().min(2).max(120),
+  en: z.string().trim().min(2).max(120),
+});
 
 export const savePlanAction = createAction(
   {
@@ -194,7 +260,10 @@ export const savePlanAction = createAction(
     rateLimit: "admin",
     schema: z.object({
       id: z.string().uuid().optional(),
-      code: z.string().trim().regex(/^[a-z0-9-]{2,40}$/, { message: "invalid" }),
+      code: z
+        .string()
+        .trim()
+        .regex(/^[a-z0-9-]{2,40}$/, { message: "invalid" }),
       type: z.enum(PROMOTION_TYPES),
       name: localized,
       description: localized,
@@ -207,7 +276,13 @@ export const savePlanAction = createAction(
   async ({ id, ...values }, { user }) => {
     if (id) await db.update(promotionPlans).set(values).where(eq(promotionPlans.id, id));
     else await db.insert(promotionPlans).values(values);
-    await logAudit({ actorId: user.id, action: id ? "plan.update" : "plan.create", entityType: "plan", entityId: values.code, metadata: values });
+    await logAudit({
+      actorId: user.id,
+      action: id ? "plan.update" : "plan.create",
+      entityType: "plan",
+      entityId: values.code,
+      metadata: values,
+    });
     await invalidateTag("plans");
     return { ok: true };
   },
@@ -255,7 +330,10 @@ export const updateSettingsAction = createAction(
         await tx
           .insert(platformSettings)
           .values({ key, value, updatedBy: user.id })
-          .onConflictDoUpdate({ target: platformSettings.key, set: { value, updatedBy: user.id, updatedAt: sql`now()` } });
+          .onConflictDoUpdate({
+            target: platformSettings.key,
+            set: { value, updatedBy: user.id, updatedAt: sql`now()` },
+          });
       }
       await logAudit({ actorId: user.id, action: "settings.update", entityType: "settings", metadata: values }, tx);
     });
@@ -277,7 +355,11 @@ export const addBrandAction = createAction(
   {
     auth: "admin",
     rateLimit: "admin",
-    schema: z.object({ name: z.string().trim().min(1).max(60), country: z.string().trim().max(60).optional(), isPopular: z.boolean().default(false) }),
+    schema: z.object({
+      name: z.string().trim().min(1).max(60),
+      country: z.string().trim().max(60).optional(),
+      isPopular: z.boolean().default(false),
+    }),
   },
   async ({ name, country, isPopular }, { user }) => {
     const slug = slugify(name);
@@ -293,13 +375,22 @@ export const addModelAction = createAction(
   {
     auth: "admin",
     rateLimit: "admin",
-    schema: z.object({ brandId: z.coerce.number().int().positive(), name: z.string().trim().min(1).max(60), bodyType: z.enum(BODY_TYPE_VALUES).optional() }),
+    schema: z.object({
+      brandId: z.coerce.number().int().positive(),
+      name: z.string().trim().min(1).max(60),
+      bodyType: z.enum(BODY_TYPE_VALUES).optional(),
+    }),
   },
   async ({ brandId, name, bodyType }, { user }) => {
     const slug = slugify(name);
     if (!slug) throw new AppError("VALIDATION");
     await db.insert(models).values({ brandId, name, slug, defaultBodyType: bodyType ?? null });
-    await logAudit({ actorId: user.id, action: "catalog.model.create", entityType: "model", entityId: `${brandId}/${slug}` });
+    await logAudit({
+      actorId: user.id,
+      action: "catalog.model.create",
+      entityType: "model",
+      entityId: `${brandId}/${slug}`,
+    });
     await invalidateTag("catalog");
     return { ok: true };
   },

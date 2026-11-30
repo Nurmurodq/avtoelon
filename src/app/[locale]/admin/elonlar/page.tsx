@@ -29,18 +29,31 @@ async function Listings({ searchParams }: { searchParams: PageProps<"/[locale]/a
     getLocale(),
     getAdminListings({ q, status, promoted, page }),
   ]);
-  const now = Date.now();
-  const query: Record<string, string> = { ...(q ? { q } : {}), ...(status ? { status } : {}), ...(promoted ? { promoted: "1" } : {}) };
+  const query: Record<string, string> = {
+    ...(q ? { q } : {}),
+    ...(status ? { status } : {}),
+    ...(promoted ? { promoted: "1" } : {}),
+  };
 
   return (
     <>
-      <PageHeader title={t("nav.listings")} description={`${tc("total")}: ${groupDigits(data.total)}`} actions={<AdminSearch action="" defaultValue={q} placeholder={t("search")} hidden={status ? { status } : undefined} />} />
+      <PageHeader
+        title={t("nav.listings")}
+        description={`${tc("total")}: ${groupDigits(data.total)}`}
+        actions={
+          <AdminSearch action="" defaultValue={q} placeholder={t("search")} hidden={status ? { status } : undefined} />
+        }
+      />
       <div className="mb-4">
         <FilterTabs
           active={promoted ? "promoted" : (status ?? "all")}
           items={[
             { value: "all", label: tc("all"), href: "/admin/elonlar" },
-            ...(["active", "pending", "paused", "rejected", "sold", "expired"] as const).map((s) => ({ value: s, label: td(`statuses.${s}`), href: `/admin/elonlar?status=${s}` })),
+            ...(["active", "pending", "paused", "rejected", "sold", "expired"] as const).map((s) => ({
+              value: s,
+              label: td(`statuses.${s}`),
+              href: `/admin/elonlar?status=${s}`,
+            })),
             { value: "promoted", label: t("promotedOnly"), href: "/admin/elonlar?promoted=1" },
           ]}
         />
@@ -58,20 +71,24 @@ async function Listings({ searchParams }: { searchParams: PageProps<"/[locale]/a
           </TableHeader>
           <TableBody>
             {data.rows.map((v) => {
-              const active = (["featured", "top", "urgent"] as PromotionType[]).filter((p) => {
-                const until = p === "featured" ? v.featuredUntil : p === "top" ? v.topUntil : v.urgentUntil;
-                return until && new Date(until).getTime() > now;
-              });
+              const active = (["featured", "top", "urgent"] as PromotionType[]).filter((p) =>
+                p === "featured" ? v.featuredActive : p === "top" ? v.topActive : v.urgentActive,
+              );
               return (
                 <TableRow key={v.id}>
                   <TableCell>
                     <div className="flex items-center gap-3">
                       <span className="relative h-10 w-14 shrink-0 overflow-hidden rounded-md bg-muted">
-                        {v.coverImageUrl ? <Image src={v.coverImageUrl} alt="" fill sizes="56px" className="object-cover" /> : null}
+                        {v.coverImageUrl ? (
+                          <Image src={v.coverImageUrl} alt="" fill sizes="56px" className="object-cover" />
+                        ) : null}
                       </span>
                       <span className="min-w-0">
                         {v.status === "active" ? (
-                          <Link href={`/avtomobillar/${v.slug}`} className="block truncate font-medium hover:text-primary">
+                          <Link
+                            href={`/avtomobillar/${v.slug}`}
+                            className="block truncate font-medium hover:text-primary"
+                          >
                             {v.brandName} {v.modelName} {v.year}
                           </Link>
                         ) : (
@@ -80,7 +97,8 @@ async function Listings({ searchParams }: { searchParams: PageProps<"/[locale]/a
                           </span>
                         )}
                         <span className="text-xs text-muted-foreground">
-                          № {v.number} · {v.price ? formatPrice(v.price, v.currency, locale) : "—"} · 👁 {groupDigits(v.viewsCount)}
+                          № {v.number} · {v.price ? formatPrice(v.price, v.currency, locale) : "—"} · 👁{" "}
+                          {groupDigits(v.viewsCount)}
                         </span>
                       </span>
                     </div>
@@ -91,16 +109,25 @@ async function Listings({ searchParams }: { searchParams: PageProps<"/[locale]/a
                   <TableCell className="hidden text-sm lg:table-cell">{v.ownerName ?? "—"}</TableCell>
                   <TableCell className="hidden text-sm md:table-cell">{formatDate(v.createdAt, locale)}</TableCell>
                   {isAdmin(user) ? (
-                    <TableCell>{v.status === "active" ? <PromotionControls vehicleId={v.id} active={active} /> : null}</TableCell>
+                    <TableCell>
+                      {v.status === "active" ? <PromotionControls vehicleId={v.id} active={active} /> : null}
+                    </TableCell>
                   ) : null}
                 </TableRow>
               );
             })}
           </TableBody>
         </Table>
-        {data.rows.length === 0 ? <p className="p-8 text-center text-sm text-muted-foreground">{t("noResults")}</p> : null}
+        {data.rows.length === 0 ? (
+          <p className="p-8 text-center text-sm text-muted-foreground">{t("noResults")}</p>
+        ) : null}
       </AdminCard>
-      <PaginationNav page={page} totalPages={Math.max(1, Math.ceil(data.total / ADMIN_PAGE_SIZE))} basePath="/admin/elonlar" query={query} />
+      <PaginationNav
+        page={page}
+        totalPages={Math.max(1, Math.ceil(data.total / ADMIN_PAGE_SIZE))}
+        basePath="/admin/elonlar"
+        query={query}
+      />
     </>
   );
 }

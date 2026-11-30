@@ -20,7 +20,17 @@ export async function HeroSearchSection() {
   return <HeroSearch catalog={catalog} />;
 }
 
-export function SectionHeader({ title, subtitle, href, cta }: { title: string; subtitle?: string; href?: string; cta?: string }) {
+export function SectionHeader({
+  title,
+  subtitle,
+  href,
+  cta,
+}: {
+  title: string;
+  subtitle?: string;
+  href?: string;
+  cta?: string;
+}) {
   return (
     <div className="mb-7 flex items-end justify-between gap-4">
       <div>
@@ -92,7 +102,11 @@ export async function PopularBrands() {
 
 async function getListingContext() {
   const [locale, settings, regions] = await Promise.all([getLocale(), getPublicSettings(), getRegions()]);
-  const regionLabel = (code: string | null) => regionName(regions.find((r) => r.code === code), locale);
+  const regionLabel = (code: string | null) =>
+    regionName(
+      regions.find((r) => r.code === code),
+      locale,
+    );
   return { locale, rate: settings.usdUzsRate, regionLabel };
 }
 
@@ -108,10 +122,22 @@ export async function FeaturedVehicles() {
   return (
     <section className="bg-gradient-to-b from-amber-50/60 to-transparent py-16">
       <div className="container-page">
-        <SectionHeader title={t("featuredTitle")} subtitle={t("featuredSubtitle")} href="/avtomobillar" cta={tc("seeAll")} />
+        <SectionHeader
+          title={t("featuredTitle")}
+          subtitle={t("featuredSubtitle")}
+          href="/avtomobillar"
+          cta={tc("seeAll")}
+        />
         <VehicleGrid>
           {vehicles.map((v, i) => (
-            <VehicleCard key={v.id} vehicle={v} rate={ctx.rate} locale={ctx.locale} priority={i < 2} regionLabel={ctx.regionLabel(v.regionCode)} />
+            <VehicleCard
+              key={v.id}
+              vehicle={v}
+              rate={ctx.rate}
+              locale={ctx.locale}
+              priority={i < 2}
+              regionLabel={ctx.regionLabel(v.regionCode)}
+            />
           ))}
         </VehicleGrid>
       </div>
@@ -129,10 +155,21 @@ export async function LatestVehicles() {
   ]);
   return (
     <section className="container-page py-16">
-      <SectionHeader title={t("latestTitle")} subtitle={t("latestSubtitle")} href="/avtomobillar?sort=newest" cta={tc("seeAll")} />
+      <SectionHeader
+        title={t("latestTitle")}
+        subtitle={t("latestSubtitle")}
+        href="/avtomobillar?sort=newest"
+        cta={tc("seeAll")}
+      />
       <VehicleGrid>
         {vehicles.map((v) => (
-          <VehicleCard key={v.id} vehicle={v} rate={ctx.rate} locale={ctx.locale} regionLabel={ctx.regionLabel(v.regionCode)} />
+          <VehicleCard
+            key={v.id}
+            vehicle={v}
+            rate={ctx.rate}
+            locale={ctx.locale}
+            regionLabel={ctx.regionLabel(v.regionCode)}
+          />
         ))}
       </VehicleGrid>
       <div className="mt-8 text-center sm:hidden">
@@ -146,11 +183,13 @@ export async function LatestVehicles() {
 
 export async function BodyTypes() {
   const [t, tv] = await Promise.all([getTranslations("home"), getTranslations("vehicle.bodyTypes")]);
-  const featured = BODY_TYPES.filter((b) => ["sedan", "crossover", "suv", "hatchback", "minivan", "coupe", "pickup", "wagon"].includes(b));
+  const featured = BODY_TYPES.filter((b) =>
+    ["sedan", "crossover", "suv", "hatchback", "minivan", "coupe", "pickup", "wagon"].includes(b),
+  );
   return (
     <section className="container-page pb-4">
       <h2 className="sr-only">{t("bodyTitle")}</h2>
-      <div className="flex gap-2 overflow-x-auto pb-2 [scrollbar-width:none]">
+      <div className="flex [scrollbar-width:none] gap-2 overflow-x-auto pb-2">
         {featured.map((b) => (
           <Link
             key={b}

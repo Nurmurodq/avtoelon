@@ -69,7 +69,15 @@ describe("ChipGroup", () => {
   it("is an accessible radio group", async () => {
     const onChange = vi.fn();
     renderWithProviders(
-      <ChipGroup label="Fuel" value="petrol" onChange={onChange} options={[{ value: "petrol", label: "Benzin" }, { value: "diesel", label: "Dizel" }]} />,
+      <ChipGroup
+        label="Fuel"
+        value="petrol"
+        onChange={onChange}
+        options={[
+          { value: "petrol", label: "Benzin" },
+          { value: "diesel", label: "Dizel" },
+        ]}
+      />,
     );
     expect(screen.getByRole("radiogroup", { name: "Fuel" })).toBeInTheDocument();
     expect(screen.getByRole("radio", { name: "Benzin" })).toHaveAttribute("aria-checked", "true");
@@ -80,7 +88,15 @@ describe("ChipGroup", () => {
 
 describe("BarChart", () => {
   it("exposes data to assistive technology", () => {
-    renderWithProviders(<BarChart label="Views" data={[{ label: "2026-11-01", value: 5 }, { label: "2026-11-02", value: 12 }]} />);
+    renderWithProviders(
+      <BarChart
+        label="Views"
+        data={[
+          { label: "2026-11-01", value: 5 },
+          { label: "2026-11-02", value: 12 },
+        ]}
+      />,
+    );
     expect(screen.getByRole("img", { name: "Views" })).toBeInTheDocument();
     expect(screen.getByRole("table")).toHaveTextContent("12");
   });

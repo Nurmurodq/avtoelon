@@ -129,8 +129,7 @@
   .hero-gradient {
     background:
       radial-gradient(60% 80% at 85% 10%, oklch(0.53 0.23 264 / 0.45), transparent 60%),
-      radial-gradient(40% 50% at 10% 90%, oklch(0.45 0.2 264 / 0.25), transparent 70%),
-      var(--ink);
+      radial-gradient(40% 50% at 10% 90%, oklch(0.45 0.2 264 / 0.25), transparent 70%), var(--ink);
   }
 }
 

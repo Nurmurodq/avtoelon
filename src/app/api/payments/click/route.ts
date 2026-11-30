@@ -7,7 +7,10 @@ import { paymentsRepo } from "@/modules/payments/service";
 /** Click Shop API callback (both Prepare and Complete — distinguished by `action`). */
 export async function POST(request: NextRequest) {
   if (!integrations.click) {
-    return NextResponse.json({ error: CLICK_ERRORS.BAD_REQUEST, error_note: "Click is not configured" }, { status: 503 });
+    return NextResponse.json(
+      { error: CLICK_ERRORS.BAD_REQUEST, error_note: "Click is not configured" },
+      { status: 503 },
+    );
   }
 
   let params: Partial<ClickParams>;

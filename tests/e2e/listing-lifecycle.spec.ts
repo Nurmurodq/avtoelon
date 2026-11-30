@@ -58,8 +58,13 @@ test.describe.serial("listing lifecycle: create → moderate → publish → sel
   });
 
   test("pending listing is not publicly visible", async ({ page }) => {
+    // With Cache Components the shell streams first, so a removed listing renders the
+    // not-found UI with `noindex` (HTTP 404 in development, 200 + noindex in production).
     const res = await page.goto(`/avtomobillar/chevrolet-gentra-${year}-${listingNumber}`);
-    expect(res?.status()).toBe(404);
+    expect([200, 404]).toContain(res?.status());
+    await expect(page.getByText("Sahifa topilmadi")).toBeVisible();
+    await expect(page.locator('meta[name="robots"][content*="noindex"]').first()).toBeAttached();
+    await expect(page.getByRole("heading", { name: /Chevrolet Gentra/ })).toHaveCount(0);
   });
 
   test("moderator approves it from the queue", async ({ page }) => {

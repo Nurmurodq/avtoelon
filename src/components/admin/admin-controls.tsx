@@ -53,7 +53,12 @@ export function ModerationButtons({ vehicleId }: { vehicleId: string }) {
   const [dialog, setDialog] = useState<null | "reject" | "block">(null);
   return (
     <div className="flex flex-wrap gap-2">
-      <Button size="sm" onClick={() => run(() => approveVehicleAction({ vehicleId }), t("approved"))} disabled={pending} data-testid="approve">
+      <Button
+        size="sm"
+        onClick={() => run(() => approveVehicleAction({ vehicleId }), t("approved"))}
+        disabled={pending}
+        data-testid="approve"
+      >
         {pending ? <Loader2 className="size-4 animate-spin" /> : <Check className="size-4" />}
         {t("approve")}
       </Button>
@@ -139,7 +144,12 @@ export function PromotionControls({ vehicleId, active }: { vehicleId: string; ac
             </div>
             <div className="space-y-2">
               <Label htmlFor="promo-days">{t("promoDays")}</Label>
-              <Input id="promo-days" inputMode="numeric" value={days} onChange={(e) => setDays(e.target.value.replace(/\D/g, ""))} />
+              <Input
+                id="promo-days"
+                inputMode="numeric"
+                value={days}
+                onChange={(e) => setDays(e.target.value.replace(/\D/g, ""))}
+              />
             </div>
           </div>
           <DialogFooter>
@@ -183,7 +193,11 @@ export function UserControls({
   return (
     <div className="flex flex-wrap items-center gap-2">
       {canManageRoles ? (
-        <Select value={role} onValueChange={(v) => run(() => updateUserRoleAction({ userId, role: v as UserRole }), t("userUpdated"))} disabled={pending}>
+        <Select
+          value={role}
+          onValueChange={(v) => run(() => updateUserRoleAction({ userId, role: v as UserRole }), t("userUpdated"))}
+          disabled={pending}
+        >
           <SelectTrigger size="sm" className="w-36" aria-label={t("changeRole")}>
             <SelectValue />
           </SelectTrigger>
@@ -210,7 +224,12 @@ export function UserControls({
           ) : null}
         </>
       ) : (
-        <Button size="xs" variant="outline" onClick={() => run(() => updateUserStatusAction({ userId, status: "active" }), t("userUpdated"))} disabled={pending}>
+        <Button
+          size="xs"
+          variant="outline"
+          onClick={() => run(() => updateUserStatusAction({ userId, status: "active" }), t("userUpdated"))}
+          disabled={pending}
+        >
           <UserCheck className="size-3" />
           {t("restore")}
         </Button>
@@ -241,7 +260,11 @@ export function DealerControls({ dealershipId, status }: { dealershipId: string;
   return (
     <div className="flex flex-wrap gap-2">
       {status !== "verified" ? (
-        <Button size="xs" onClick={() => run(() => reviewDealershipAction({ dealershipId, decision: "verify" }), t("dealerVerified"))} disabled={pending}>
+        <Button
+          size="xs"
+          onClick={() => run(() => reviewDealershipAction({ dealershipId, decision: "verify" }), t("dealerVerified"))}
+          disabled={pending}
+        >
           <Check className="size-3" />
           {t("verify")}
         </Button>
@@ -269,7 +292,10 @@ export function DealerControls({ dealershipId, status }: { dealershipId: string;
         onConfirm={(reason) => {
           const decision = dialog!;
           setDialog(null);
-          run(() => reviewDealershipAction({ dealershipId, decision, reason }), decision === "reject" ? t("dealerRejected") : t("dealerSuspended"));
+          run(
+            () => reviewDealershipAction({ dealershipId, decision, reason }),
+            decision === "reject" ? t("dealerRejected") : t("dealerSuspended"),
+          );
         }}
       />
     </div>

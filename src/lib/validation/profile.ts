@@ -8,7 +8,12 @@ export const profileSchema = z.object({
   fullName: requiredText(2, 80),
   bio: optionalText(500),
   telegram: telegramHandle,
-  regionCode: z.string().max(40).optional().nullable().transform((v) => v || null),
+  regionCode: z
+    .string()
+    .max(40)
+    .optional()
+    .nullable()
+    .transform((v) => v || null),
   city: optionalText(60),
   locale: z.enum(routing.locales),
   emailNotifications: z.boolean(),

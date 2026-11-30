@@ -217,7 +217,9 @@ async function VehicleDetailView({ vehicle }: { vehicle: VehicleDetail }) {
       </Breadcrumb>
 
       {sold ? (
-        <div className="mb-5 rounded-2xl bg-ink px-5 py-3 text-center font-heading font-bold text-white">{t("soldBanner")}</div>
+        <div className="mb-5 rounded-2xl bg-ink px-5 py-3 text-center font-heading font-bold text-white">
+          {t("soldBanner")}
+        </div>
       ) : null}
 
       <div className="grid gap-8 lg:grid-cols-[minmax(0,1fr)_380px]">
@@ -248,7 +250,10 @@ async function VehicleDetailView({ vehicle }: { vehicle: VehicleDetail }) {
                   value={
                     vehicle.color ? (
                       <span className="inline-flex items-center gap-2">
-                        <span className="size-3.5 rounded-full border border-black/10" style={{ background: colorHex }} />
+                        <span
+                          className="size-3.5 rounded-full border border-black/10"
+                          style={{ background: colorHex }}
+                        />
                         {t(`colors.${vehicle.color as (typeof COLORS)[number]["code"]}`)}
                       </span>
                     ) : (
@@ -261,14 +266,21 @@ async function VehicleDetailView({ vehicle }: { vehicle: VehicleDetail }) {
               <div>
                 <SpecRow label={t("mileage")} value={formatMileage(vehicle.mileageKm, locale)} />
                 <SpecRow label={t("engine")} value={formatEngine(vehicle.engineVolume, locale) ?? "—"} />
-                {vehicle.powerHp ? <SpecRow label={t("power")} value={t("powerValue", { value: vehicle.powerHp })} /> : null}
+                {vehicle.powerHp ? (
+                  <SpecRow label={t("power")} value={t("powerValue", { value: vehicle.powerHp })} />
+                ) : null}
                 <SpecRow label={t("drive")} value={t(`driveTypes.${vehicle.driveType as "fwd" | "rwd" | "awd"}`)} />
                 <SpecRow
                   label={t("paint")}
-                  value={t(`paintConditions.${vehicle.paintCondition as "original" | "minor_touchups" | "partially_painted" | "fully_painted"}`)}
+                  value={t(
+                    `paintConditions.${vehicle.paintCondition as "original" | "minor_touchups" | "partially_painted" | "fully_painted"}`,
+                  )}
                 />
                 {vehicle.ownersCount !== null ? <SpecRow label={t("owners")} value={vehicle.ownersCount} /> : null}
-                <SpecRow label={t("customs")} value={vehicle.customsCleared ? t("customsCleared") : t("customsNotCleared")} />
+                <SpecRow
+                  label={t("customs")}
+                  value={vehicle.customsCleared ? t("customsCleared") : t("customsNotCleared")}
+                />
               </div>
             </dl>
           </section>
@@ -301,7 +313,12 @@ async function VehicleDetailView({ vehicle }: { vehicle: VehicleDetail }) {
           <div className="rounded-3xl border border-border/70 bg-card p-6 shadow-card">
             <div className="flex items-start justify-between gap-3">
               <div className="min-w-0">
-                <PromoBadges isFeatured={vehicle.isFeatured} isTop={vehicle.isTop} isUrgent={vehicle.isUrgent} className="mb-3" />
+                <PromoBadges
+                  isFeatured={vehicle.isFeatured}
+                  isTop={vehicle.isTop}
+                  isUrgent={vehicle.isUrgent}
+                  className="mb-3"
+                />
                 <h1 className="font-heading text-2xl leading-tight font-extrabold tracking-tight">
                   {title} <span className="text-muted-foreground">{vehicle.year}</span>
                 </h1>
@@ -311,18 +328,30 @@ async function VehicleDetailView({ vehicle }: { vehicle: VehicleDetail }) {
             </div>
 
             <div className="mt-5 flex flex-wrap items-end justify-between gap-2">
-              <Price price={vehicle.price} currency={vehicle.currency} rate={settings.usdUzsRate} locale={locale} size="lg" />
+              <Price
+                price={vehicle.price}
+                currency={vehicle.currency}
+                rate={settings.usdUzsRate}
+                locale={locale}
+                size="lg"
+              />
               {vehicle.isNegotiable ? (
-                <span className="rounded-md bg-emerald-500/10 px-2 py-1 text-xs font-semibold text-emerald-700">{t("negotiable")}</span>
+                <span className="rounded-md bg-emerald-500/10 px-2 py-1 text-xs font-semibold text-emerald-700">
+                  {t("negotiable")}
+                </span>
               ) : null}
             </div>
 
             <div className="mt-4 flex flex-wrap gap-1.5">
               {vehicle.creditAvailable ? (
-                <span className="rounded-md bg-primary/10 px-2 py-1 text-xs font-medium text-primary">{t("badges.credit")}</span>
+                <span className="rounded-md bg-primary/10 px-2 py-1 text-xs font-medium text-primary">
+                  {t("badges.credit")}
+                </span>
               ) : null}
               {vehicle.exchangePossible ? (
-                <span className="rounded-md bg-primary/10 px-2 py-1 text-xs font-medium text-primary">{t("badges.exchange")}</span>
+                <span className="rounded-md bg-primary/10 px-2 py-1 text-xs font-medium text-primary">
+                  {t("badges.exchange")}
+                </span>
               ) : null}
             </div>
 
@@ -404,7 +433,13 @@ async function VehicleDetailView({ vehicle }: { vehicle: VehicleDetail }) {
         </aside>
       </div>
 
-      <Suspense fallback={<div className="mt-16"><VehicleGridSkeleton count={4} /></div>}>
+      <Suspense
+        fallback={
+          <div className="mt-16">
+            <VehicleGridSkeleton count={4} />
+          </div>
+        }
+      >
         <RelatedSections vehicle={vehicle} />
       </Suspense>
     </div>

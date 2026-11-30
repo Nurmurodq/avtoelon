@@ -10,7 +10,7 @@ import { track } from "@/components/analytics/analytics-provider";
 import { Button } from "@/components/ui/button";
 import { Progress } from "@/components/ui/progress";
 import { useErrorMessage, useValidationMessage } from "@/hooks/use-error-message";
-import { useInvalidateSession } from "@/hooks/use-session";
+import { useHydrated, useInvalidateSession } from "@/hooks/use-session";
 import { Link, useRouter } from "@/i18n/navigation";
 import { formatMileage, formatPrice } from "@/lib/format";
 import { formatUzPhone } from "@/lib/phone";
@@ -61,8 +61,9 @@ export function SellWizard({
   const validationMessage = useValidationMessage();
   const invalidateSession = useInvalidateSession();
   const draft = useSellDraft();
-  const [hydrated, setHydrated] = useState(false);
-  const [resumeId, setResumeId] = useState<string | null>(null);
+  const hydrated = useHydrated();
+  // Draft left over from a previous visit (captured once, before this session creates one).
+  const [resumeId, setResumeId] = useState<string | null>(() => (initial ? null : useSellDraft.getState().vehicleId));
   const [images, setImages] = useState<UploadedImage[]>(initial?.images ?? []);
   const [pending, startTransition] = useTransition();
   const [done, setDone] = useState<null | { status: string; number: number }>(null);
@@ -79,11 +80,7 @@ export function SellWizard({
         specs: initial.specs as never,
         pricing: initial.pricing as never,
       });
-    } else if (useSellDraft.getState().vehicleId) {
-      // A draft left over from a previous visit: offer to resume it.
-      setResumeId(useSellDraft.getState().vehicleId);
     }
-    setHydrated(true);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [initial?.vehicleId]);
 
@@ -91,7 +88,10 @@ export function SellWizard({
   const step = draft.step;
   const stepKey = SELL_STEPS[step]!;
 
-  const brand = useMemo(() => catalog.find((b) => b.id === Number(draft.basics?.brandId)), [catalog, draft.basics?.brandId]);
+  const brand = useMemo(
+    () => catalog.find((b) => b.id === Number(draft.basics?.brandId)),
+    [catalog, draft.basics?.brandId],
+  );
   const model = brand?.models.find((m) => m.id === Number(draft.basics?.modelId));
 
   function handleError(error: { code: string; fields?: Record<string, string[]> }) {
@@ -104,7 +104,10 @@ export function SellWizard({
     window.scrollTo({ top: 0, behavior: "smooth" });
   }
 
-  function save<K extends "basics" | "specs" | "pricing">(key: K, data: K extends "basics" ? VehicleBasics : K extends "specs" ? VehicleSpecs : VehiclePricing) {
+  function save<K extends "basics" | "specs" | "pricing">(
+    key: K,
+    data: K extends "basics" ? VehicleBasics : K extends "specs" ? VehicleSpecs : VehiclePricing,
+  ) {
     startTransition(async () => {
       const res =
         key === "basics"
@@ -156,7 +159,9 @@ export function SellWizard({
         <span className="mx-auto grid size-16 place-items-center rounded-full bg-emerald-500/10 text-emerald-600">
           <CheckCircle2 className="size-9" />
         </span>
-        <h2 className="mt-6 font-heading text-2xl font-extrabold">{done.status === "active" ? t("published") : t("submitted")}</h2>
+        <h2 className="mt-6 font-heading text-2xl font-extrabold">
+          {done.status === "active" ? t("published") : t("submitted")}
+        </h2>
         {done.status !== "active" ? <p className="mt-2 text-muted-foreground">{t("submittedText")}</p> : null}
         <div className="mt-8 flex flex-col gap-2 sm:flex-row sm:justify-center">
           <Button asChild>
@@ -170,29 +175,30 @@ export function SellWizard({
     );
   }
 
-  const resumeBanner = !initial && resumeId ? (
-    <div className="mb-6 flex flex-col gap-3 rounded-2xl border border-primary/30 bg-primary/5 p-4 sm:flex-row sm:items-center sm:justify-between">
-      <p className="flex items-center gap-2 text-sm font-medium">
-        <Info className="size-4 text-primary" />
-        {t("resumeDraft")}
-      </p>
-      <div className="flex gap-2">
-        <Button size="sm" onClick={() => router.replace(`/sotish?id=${resumeId}`)}>
-          {tDash("actions.continue")}
-        </Button>
-        <Button
-          size="sm"
-          variant="outline"
-          onClick={() => {
-            draft.reset();
-            setResumeId(null);
-          }}
-        >
-          {t("startOver")}
-        </Button>
+  const resumeBanner =
+    !initial && resumeId ? (
+      <div className="mb-6 flex flex-col gap-3 rounded-2xl border border-primary/30 bg-primary/5 p-4 sm:flex-row sm:items-center sm:justify-between">
+        <p className="flex items-center gap-2 text-sm font-medium">
+          <Info className="size-4 text-primary" />
+          {t("resumeDraft")}
+        </p>
+        <div className="flex gap-2">
+          <Button size="sm" onClick={() => router.replace(`/sotish?id=${resumeId}`)}>
+            {tDash("actions.continue")}
+          </Button>
+          <Button
+            size="sm"
+            variant="outline"
+            onClick={() => {
+              draft.reset();
+              setResumeId(null);
+            }}
+          >
+            {t("startOver")}
+          </Button>
+        </div>
       </div>
-    </div>
-  ) : null;
+    ) : null;
 
   return (
     <div>
@@ -231,7 +237,11 @@ export function SellWizard({
                 <span
                   className={cn(
                     "grid size-9 place-items-center rounded-full border-2 text-sm font-bold transition-colors",
-                    i < step || (i <= draft.maxStep && i !== step) ? "border-primary bg-primary text-white" : i === step ? "border-primary bg-background text-primary" : "border-border",
+                    i < step || (i <= draft.maxStep && i !== step)
+                      ? "border-primary bg-primary text-white"
+                      : i === step
+                        ? "border-primary bg-background text-primary"
+                        : "border-border",
                   )}
                 >
                   {i < step ? <Check className="size-4" /> : i + 1}
@@ -245,8 +255,12 @@ export function SellWizard({
       <Progress value={((step + 1) / SELL_STEPS.length) * 100} className="mb-8 h-1" />
 
       <section className="rounded-3xl border border-border/70 bg-card p-5 shadow-card sm:p-8">
-        <p className="text-xs font-semibold tracking-wide text-primary uppercase">{t("stepOf", { current: step + 1, total: SELL_STEPS.length })}</p>
-        <h2 className="mt-1 mb-6 font-heading text-2xl font-extrabold tracking-tight">{t(`${stepKey}Title` as "basicsTitle")}</h2>
+        <p className="text-xs font-semibold tracking-wide text-primary uppercase">
+          {t("stepOf", { current: step + 1, total: SELL_STEPS.length })}
+        </p>
+        <h2 className="mt-1 mb-6 font-heading text-2xl font-extrabold tracking-tight">
+          {t(`${stepKey}Title` as "basicsTitle")}
+        </h2>
 
         {stepKey === "basics" ? (
           <BasicsStep
@@ -258,12 +272,22 @@ export function SellWizard({
           />
         ) : null}
         {stepKey === "specs" ? (
-          <SpecsStep key={`specs-${draft.vehicleId}`} formId={FORM_ID} defaultValues={(draft.specs ?? {}) as Partial<VehicleSpecs>} onValid={(v) => save("specs", v)} />
+          <SpecsStep
+            key={`specs-${draft.vehicleId}`}
+            formId={FORM_ID}
+            defaultValues={(draft.specs ?? {}) as Partial<VehicleSpecs>}
+            onValid={(v) => save("specs", v)}
+          />
         ) : null}
         {stepKey === "photos" && draft.vehicleId ? (
           <>
             <p className="-mt-3 mb-6 text-sm text-muted-foreground">{t("photosHint")}</p>
-            <PhotoUploader vehicleId={draft.vehicleId} images={images} onImagesChange={setImages} maxImages={maxImages} />
+            <PhotoUploader
+              vehicleId={draft.vehicleId}
+              images={images}
+              onImagesChange={setImages}
+              maxImages={maxImages}
+            />
           </>
         ) : null}
         {stepKey === "pricing" ? (
@@ -284,7 +308,8 @@ export function SellWizard({
             <div className="space-y-4">
               <p className="text-sm text-muted-foreground">{t("previewHint")}</p>
               <h3 className="font-heading text-2xl font-extrabold">
-                {brand?.name} {model?.name} <span className="text-muted-foreground">{String(draft.basics?.year ?? "")}</span>
+                {brand?.name} {model?.name}{" "}
+                <span className="text-muted-foreground">{String(draft.basics?.year ?? "")}</span>
               </h3>
               {draft.pricing?.price ? (
                 <p className="font-heading text-3xl font-extrabold">
@@ -293,9 +318,15 @@ export function SellWizard({
               ) : null}
               <dl className="grid grid-cols-2 gap-3 text-sm">
                 {[
-                  [tv("mileage"), draft.specs?.mileageKm !== undefined ? formatMileage(Number(draft.specs.mileageKm), locale) : "—"],
+                  [
+                    tv("mileage"),
+                    draft.specs?.mileageKm !== undefined ? formatMileage(Number(draft.specs.mileageKm), locale) : "—",
+                  ],
                   [tv("fuel"), draft.specs?.fuelType ? tv(`fuelTypes.${draft.specs.fuelType}`) : "—"],
-                  [tv("transmission"), draft.specs?.transmission ? tv(`transmissions.${draft.specs.transmission}`) : "—"],
+                  [
+                    tv("transmission"),
+                    draft.specs?.transmission ? tv(`transmissions.${draft.specs.transmission}`) : "—",
+                  ],
                   [tv("body"), draft.basics?.bodyType ? tv(`bodyTypes.${draft.basics.bodyType}`) : "—"],
                   [tv("photos", { count: images.length }), ""],
                   [t("contactPhone"), formatUzPhone(draft.pricing?.contactPhone ?? "")],
@@ -306,7 +337,9 @@ export function SellWizard({
                   </div>
                 ))}
               </dl>
-              {images.length === 0 ? <p className="text-sm font-medium text-destructive">{validationMessage("min_images")}</p> : null}
+              {images.length === 0 ? (
+                <p className="text-sm font-medium text-destructive">{validationMessage("min_images")}</p>
+              ) : null}
             </div>
           </div>
         ) : null}
@@ -323,7 +356,13 @@ export function SellWizard({
             <ArrowRight className="size-4" />
           </Button>
         ) : stepKey === "preview" ? (
-          <Button type="button" size="lg" onClick={submit} disabled={pending || images.length === 0} data-testid="submit-listing">
+          <Button
+            type="button"
+            size="lg"
+            onClick={submit}
+            disabled={pending || images.length === 0}
+            data-testid="submit-listing"
+          >
             {pending ? <Loader2 className="size-4 animate-spin" /> : <Send className="size-4" />}
             {isLive ? t("saveChanges") : t("submit")}
           </Button>

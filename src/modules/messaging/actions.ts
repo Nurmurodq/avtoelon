@@ -78,14 +78,21 @@ export const sendMessageAction = createAction(
         .where(eq(conversations.id, conversationId))
         .limit(1);
       if (!conv) throw new AppError("NOT_FOUND");
-      const [row] = await tx
-        .insert(messages)
-        .values({ conversationId, senderId: user.id, body: text })
-        .returning({ id: messages.id, createdAt: messages.createdAt, body: messages.body, senderId: messages.senderId });
+      const [row] = await tx.insert(messages).values({ conversationId, senderId: user.id, body: text }).returning({
+        id: messages.id,
+        createdAt: messages.createdAt,
+        body: messages.body,
+        senderId: messages.senderId,
+      });
       return { ...row!, recipientId: conv.buyerId === user.id ? conv.sellerId : conv.buyerId };
     });
     await notifyNewMessage({ recipientId: message.recipientId, senderId: user.id, conversationId, preview: text });
-    return { id: message.id, body: message.body, senderId: message.senderId, createdAt: message.createdAt.toISOString() };
+    return {
+      id: message.id,
+      body: message.body,
+      senderId: message.senderId,
+      createdAt: message.createdAt.toISOString(),
+    };
   },
 );
 

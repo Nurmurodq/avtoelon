@@ -787,16 +787,31 @@
   "notifications": {
     "emailCta": "View details",
     "emailFooter": "You received this e-mail because of your AutoSavdo account settings. You can turn notifications off in your profile settings.",
-    "listing_approved": { "title": "Your listing was approved", "body": "“{title}” is now live and visible to buyers." },
+    "listing_approved": {
+      "title": "Your listing was approved",
+      "body": "“{title}” is now live and visible to buyers."
+    },
     "listing_rejected": { "title": "Listing rejected", "body": "“{title}” was rejected. Reason: {reason}" },
     "listing_expired": { "title": "Listing expired", "body": "“{title}” has expired. You can repost it in one click." },
     "new_message": { "title": "New message", "body": "{name}: {preview}" },
-    "payment_succeeded": { "title": "Payment received", "body": "Your payment of {amount} UZS for order No. {number} was successful." },
+    "payment_succeeded": {
+      "title": "Payment received",
+      "body": "Your payment of {amount} UZS for order No. {number} was successful."
+    },
     "promotion_started": { "title": "Promotion started", "body": "Promotion for “{title}” has started." },
     "promotion_ended": { "title": "Promotion ended", "body": "Promotion for “{title}” has ended. You can extend it." },
-    "dealership_verified": { "title": "Dealership verified", "body": "“{name}” is verified. Your listings now show the “Verified” badge." },
-    "dealership_rejected": { "title": "Dealership application rejected", "body": "The application for “{name}” was rejected. Reason: {reason}" },
-    "report_resolved": { "title": "Your report was reviewed", "body": "Action has been taken on your report. Thank you!" },
+    "dealership_verified": {
+      "title": "Dealership verified",
+      "body": "“{name}” is verified. Your listings now show the “Verified” badge."
+    },
+    "dealership_rejected": {
+      "title": "Dealership application rejected",
+      "body": "The application for “{name}” was rejected. Reason: {reason}"
+    },
+    "report_resolved": {
+      "title": "Your report was reviewed",
+      "body": "Action has been taken on your report. Thank you!"
+    },
     "system": { "title": "AutoSavdo", "body": "{message}" }
   },
   "seo": {

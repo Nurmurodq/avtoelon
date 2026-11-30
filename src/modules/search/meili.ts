@@ -73,7 +73,10 @@ export const INDEX_SETTINGS = {
 export async function ensureIndexSettings() {
   const meili = getMeili();
   if (!meili) return;
-  await meili.createIndex(env.MEILISEARCH_INDEX, { primaryKey: "id" }).waitTask().catch(() => undefined);
+  await meili
+    .createIndex(env.MEILISEARCH_INDEX, { primaryKey: "id" })
+    .waitTask()
+    .catch(() => undefined);
   await vehiclesIndex()!.updateSettings(INDEX_SETTINGS).waitTask();
 }
 

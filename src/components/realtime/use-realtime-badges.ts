@@ -23,9 +23,13 @@ export function useRealtimeBadges(userId: string | null | undefined) {
         { event: "INSERT", schema: "public", table: "notifications", filter: `user_id=eq.${userId}` },
         () => invalidate(),
       )
-      .on("postgres_changes", { event: "INSERT", schema: "public", table: "messages" }, (payload: { new: Record<string, unknown> }) => {
-        if ((payload.new as { sender_id?: string }).sender_id !== userId) invalidate();
-      })
+      .on(
+        "postgres_changes",
+        { event: "INSERT", schema: "public", table: "messages" },
+        (payload: { new: Record<string, unknown> }) => {
+          if ((payload.new as { sender_id?: string }).sender_id !== userId) invalidate();
+        },
+      )
       .subscribe();
     return () => {
       void supabase.removeChannel(channel);

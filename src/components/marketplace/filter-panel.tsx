@@ -2,7 +2,7 @@
 
 import { Check, RotateCcw, Search } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
-import { useEffect, useId, useMemo, useState } from "react";
+import { useId, useMemo, useState } from "react";
 
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
@@ -54,12 +54,9 @@ function RangeInputs({
   maxPlaceholder: string;
 }) {
   const { searchParams, update } = useFilterNavigation();
+  // Re-mounted (via key) whenever the URL values change, so local state starts in sync.
   const [min, setMin] = useState(searchParams.get(minKey) ?? "");
   const [max, setMax] = useState(searchParams.get(maxKey) ?? "");
-  useEffect(() => {
-    setMin(searchParams.get(minKey) ?? "");
-    setMax(searchParams.get(maxKey) ?? "");
-  }, [searchParams, minKey, maxKey]);
 
   const commit = () => {
     if ((searchParams.get(minKey) ?? "") === min && (searchParams.get(maxKey) ?? "") === max) return;
@@ -113,8 +110,13 @@ export function FilterPanel({
     return Array.from({ length: now - MIN_YEAR + 1 }, (_, i) => now - i);
   }, []);
 
-  const [q, setQ] = useState(searchParams.get("q") ?? "");
-  useEffect(() => setQ(searchParams.get("q") ?? ""), [searchParams]);
+  const urlQ = searchParams.get("q") ?? "";
+  const [q, setQ] = useState(urlQ);
+  const [prevUrlQ, setPrevUrlQ] = useState(urlQ);
+  if (prevUrlQ !== urlQ) {
+    setPrevUrlQ(urlQ);
+    setQ(urlQ);
+  }
 
   const toggleCsv = (key: string, value: string) => {
     const list = csv(searchParams.get(key));
@@ -172,7 +174,9 @@ export function FilterPanel({
               <SelectValue />
             </SelectTrigger>
             <SelectContent className="max-h-80">
-              <SelectItem value={ANY}>{t("brand")}: {t("sellerAll")}</SelectItem>
+              <SelectItem value={ANY}>
+                {t("brand")}: {t("sellerAll")}
+              </SelectItem>
               {catalog.map((b) => (
                 <SelectItem key={b.slug} value={b.slug}>
                   {b.name}
@@ -185,7 +189,9 @@ export function FilterPanel({
               <SelectValue />
             </SelectTrigger>
             <SelectContent className="max-h-80">
-              <SelectItem value={ANY}>{t("model")}: {t("sellerAll")}</SelectItem>
+              <SelectItem value={ANY}>
+                {t("model")}: {t("sellerAll")}
+              </SelectItem>
               {models.map((m) => (
                 <SelectItem key={m.slug} value={m.slug}>
                   {m.name}
@@ -197,13 +203,23 @@ export function FilterPanel({
       </FilterGroup>
 
       <FilterGroup title={t("price")}>
-        <RangeInputs minKey="priceMin" maxKey="priceMax" minPlaceholder={t("min")} maxPlaceholder={t("max")} />
+        <RangeInputs
+          key={`${searchParams.get("priceMin") ?? ""}|${searchParams.get("priceMax") ?? ""}`}
+          minKey="priceMin"
+          maxKey="priceMax"
+          minPlaceholder={t("min")}
+          maxPlaceholder={t("max")}
+        />
       </FilterGroup>
 
       <FilterGroup title={t("year")}>
         <div className="grid grid-cols-2 gap-2">
           {(["yearMin", "yearMax"] as const).map((key) => (
-            <Select key={key} value={searchParams.get(key) ?? ANY} onValueChange={(v) => update({ [key]: v === ANY ? null : v })}>
+            <Select
+              key={key}
+              value={searchParams.get(key) ?? ANY}
+              onValueChange={(v) => update({ [key]: v === ANY ? null : v })}
+            >
               <SelectTrigger className="w-full" aria-label={`${t("year")} ${key === "yearMin" ? t("min") : t("max")}`}>
                 <SelectValue />
               </SelectTrigger>
@@ -221,7 +237,10 @@ export function FilterPanel({
       </FilterGroup>
 
       <FilterGroup title={t("mileage")}>
-        <Select value={searchParams.get("mileageMax") ?? ANY} onValueChange={(v) => update({ mileageMax: v === ANY ? null : v })}>
+        <Select
+          value={searchParams.get("mileageMax") ?? ANY}
+          onValueChange={(v) => update({ mileageMax: v === ANY ? null : v })}
+        >
           <SelectTrigger className="w-full" aria-label={t("mileage")}>
             <SelectValue />
           </SelectTrigger>
@@ -237,7 +256,10 @@ export function FilterPanel({
       </FilterGroup>
 
       <FilterGroup title={t("region")}>
-        <Select value={searchParams.get("region") ?? ANY} onValueChange={(v) => update({ region: v === ANY ? null : v })}>
+        <Select
+          value={searchParams.get("region") ?? ANY}
+          onValueChange={(v) => update({ region: v === ANY ? null : v })}
+        >
           <SelectTrigger className="w-full" aria-label={t("region")}>
             <SelectValue />
           </SelectTrigger>
@@ -252,7 +274,9 @@ export function FilterPanel({
         </Select>
       </FilterGroup>
 
-      <FilterGroup title={t("fuel")}>{checkboxList("fuel", FUEL_TYPES, (v) => tv(`fuelTypes.${v}` as never))}</FilterGroup>
+      <FilterGroup title={t("fuel")}>
+        {checkboxList("fuel", FUEL_TYPES, (v) => tv(`fuelTypes.${v}` as never))}
+      </FilterGroup>
       <FilterGroup title={t("transmission")}>
         {checkboxList("transmission", TRANSMISSIONS, (v) => tv(`transmissions.${v}` as never))}
       </FilterGroup>
@@ -279,8 +303,12 @@ export function FilterPanel({
         </div>
       </FilterGroup>
 
-      <FilterGroup title={t("condition")}>{checkboxList("condition", CONDITIONS, (v) => tv(`conditions.${v}` as never))}</FilterGroup>
-      <FilterGroup title={t("drive")}>{checkboxList("drive", DRIVE_TYPES, (v) => tv(`driveTypes.${v}` as never))}</FilterGroup>
+      <FilterGroup title={t("condition")}>
+        {checkboxList("condition", CONDITIONS, (v) => tv(`conditions.${v}` as never))}
+      </FilterGroup>
+      <FilterGroup title={t("drive")}>
+        {checkboxList("drive", DRIVE_TYPES, (v) => tv(`driveTypes.${v}` as never))}
+      </FilterGroup>
 
       <FilterGroup title={t("color")}>
         <div className="flex flex-wrap gap-2">
@@ -300,7 +328,14 @@ export function FilterPanel({
                 )}
                 style={{ background: c.hex }}
               >
-                {active ? <Check className={cn("size-4", ["white", "beige", "yellow", "silver"].includes(c.code) ? "text-ink" : "text-white")} /> : null}
+                {active ? (
+                  <Check
+                    className={cn(
+                      "size-4",
+                      ["white", "beige", "yellow", "silver"].includes(c.code) ? "text-ink" : "text-white",
+                    )}
+                  />
+                ) : null}
               </button>
             );
           })}

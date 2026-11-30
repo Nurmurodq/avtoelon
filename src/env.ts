@@ -50,6 +50,13 @@ const serverSchema = z.object({
 
   CRON_SECRET: optional,
   IP_HASH_SALT: z.string().default("autosavdo-dev-salt"),
+  // Header holding the real client IP (e.g. "cf-connecting-ip" behind Cloudflare). Auto-detected when empty.
+  CLIENT_IP_HEADER: z
+    .string()
+    .trim()
+    .toLowerCase()
+    .optional()
+    .transform((v) => (v ? v : undefined)),
 
   SENTRY_DSN: optional,
   POSTHOG_API_KEY: optional,

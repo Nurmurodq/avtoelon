@@ -2,7 +2,9 @@ import { cn } from "@/lib/utils";
 
 export function Logo({ className, inverted = false }: { className?: string; inverted?: boolean }) {
   return (
-    <span className={cn("inline-flex items-center gap-2 font-heading text-xl font-extrabold tracking-tight", className)}>
+    <span
+      className={cn("inline-flex items-center gap-2 font-heading text-xl font-extrabold tracking-tight", className)}
+    >
       <span
         aria-hidden
         className="relative grid size-8 place-items-center rounded-lg bg-gradient-to-br from-brand-500 to-brand-700 shadow-lg shadow-brand-600/30"

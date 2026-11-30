@@ -28,7 +28,11 @@ export default defineConfig({
   plugins: [react()],
   resolve: { alias },
   test: {
-    coverage: { provider: "v8", include: ["src/lib/**", "src/modules/**", "src/components/**"], reporter: ["text-summary", "html"] },
+    coverage: {
+      provider: "v8",
+      include: ["src/lib/**", "src/modules/**", "src/components/**"],
+      reporter: ["text-summary", "html"],
+    },
     projects: [
       {
         extends: true,

@@ -18,7 +18,10 @@ export function SortSelect() {
   const t = useTranslations("filters");
   const { searchParams, update } = useFilterNavigation();
   return (
-    <Select value={searchParams.get("sort") ?? "newest"} onValueChange={(v) => update({ sort: v === "newest" ? null : v })}>
+    <Select
+      value={searchParams.get("sort") ?? "newest"}
+      onValueChange={(v) => update({ sort: v === "newest" ? null : v })}
+    >
       <SelectTrigger className="w-full sm:w-56" aria-label={t("sort")}>
         <SelectValue />
       </SelectTrigger>
@@ -53,11 +56,16 @@ export function MobileFilters({
         <SlidersHorizontal className="size-4" />
         {t("title")}
         {activeCount > 0 ? (
-          <span className="grid size-5 place-items-center rounded-full bg-primary text-[11px] font-bold text-white">{activeCount}</span>
+          <span className="grid size-5 place-items-center rounded-full bg-primary text-[11px] font-bold text-white">
+            {activeCount}
+          </span>
         ) : null}
       </Button>
       <Sheet open={open} onOpenChange={setOpen}>
-        <SheetContent side="bottom" className="flex h-[88dvh] flex-col gap-0 rounded-t-3xl p-0 data-[side=bottom]:h-[88dvh]">
+        <SheetContent
+          side="bottom"
+          className="flex h-[88dvh] flex-col gap-0 rounded-t-3xl p-0 data-[side=bottom]:h-[88dvh]"
+        >
           <SheetHeader className="border-b px-5 py-4">
             <SheetTitle>{t("title")}</SheetTitle>
           </SheetHeader>
@@ -96,7 +104,11 @@ export function ActiveFilterChips({ chips }: { chips: ActiveChip[] }) {
           <X className="size-3" />
         </button>
       ))}
-      <button type="button" onClick={clear} className="text-xs font-medium text-muted-foreground underline-offset-2 hover:underline">
+      <button
+        type="button"
+        onClick={clear}
+        className="text-xs font-medium text-muted-foreground underline-offset-2 hover:underline"
+      >
         {t("clearAll")}
       </button>
     </div>
@@ -107,7 +119,10 @@ export function ActiveFilterChips({ chips }: { chips: ActiveChip[] }) {
 export function ResultsShell({ children }: { children: React.ReactNode }) {
   const pending = useMarketplaceUi((s) => s.pending);
   return (
-    <div aria-busy={pending} className={cn("transition-opacity duration-200", pending && "pointer-events-none opacity-50")}>
+    <div
+      aria-busy={pending}
+      className={cn("transition-opacity duration-200", pending && "pointer-events-none opacity-50")}
+    >
       {children}
     </div>
   );

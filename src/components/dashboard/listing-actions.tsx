@@ -1,6 +1,17 @@
 "use client";
 
-import { BarChart3, CheckCircle2, Eye, MoreHorizontal, Pause, Pencil, Play, RefreshCw, Rocket, Trash2 } from "lucide-react";
+import {
+  BarChart3,
+  CheckCircle2,
+  Eye,
+  MoreHorizontal,
+  Pause,
+  Pencil,
+  Play,
+  RefreshCw,
+  Rocket,
+  Trash2,
+} from "lucide-react";
 import { useTranslations } from "next-intl";
 import { useState, useTransition } from "react";
 import { toast } from "sonner";
@@ -152,8 +163,12 @@ export function ListingActions({ id, slug, status }: { id: string; slug: string;
       <AlertDialog open={confirm !== null} onOpenChange={(o) => !o && setConfirm(null)}>
         <AlertDialogContent>
           <AlertDialogHeader>
-            <AlertDialogTitle>{confirm === "delete" ? t("confirmDeleteTitle") : t("confirmSoldTitle")}</AlertDialogTitle>
-            <AlertDialogDescription>{confirm === "delete" ? t("confirmDeleteText") : t("confirmSoldText")}</AlertDialogDescription>
+            <AlertDialogTitle>
+              {confirm === "delete" ? t("confirmDeleteTitle") : t("confirmSoldTitle")}
+            </AlertDialogTitle>
+            <AlertDialogDescription>
+              {confirm === "delete" ? t("confirmDeleteText") : t("confirmSoldText")}
+            </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>
             <AlertDialogCancel>{tc("cancel")}</AlertDialogCancel>

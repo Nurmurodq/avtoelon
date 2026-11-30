@@ -15,7 +15,11 @@ import { getVerifiedDealers } from "@/modules/dealerships/queries";
 export async function generateMetadata({ params }: PageProps<"/[locale]/dilerlar">): Promise<Metadata> {
   const { locale } = await params;
   const t = await getTranslations({ locale: locale as AppLocale, namespace: "seo" });
-  return { title: t("dealersTitle"), description: t("dealersDescription"), alternates: alternatesFor("/dilerlar", locale) };
+  return {
+    title: t("dealersTitle"),
+    description: t("dealersDescription"),
+    alternates: alternatesFor("/dilerlar", locale),
+  };
 }
 
 async function DealerList() {

@@ -33,7 +33,11 @@ async function loadForModeration(vehicleId: string) {
 }
 
 /** Publishes a listing. `moderatorId = null` means automatic approval (trusted dealer). */
-export async function approveVehicle(vehicleId: string, moderatorId: string | null, ctx: InvalidationContext = "action") {
+export async function approveVehicle(
+  vehicleId: string,
+  moderatorId: string | null,
+  ctx: InvalidationContext = "action",
+) {
   const v = await loadForModeration(vehicleId);
   if (!["pending", "rejected", "paused", "expired"].includes(v.status)) throw new AppError("INVALID_STATE");
   const settings = await getSettings();
@@ -81,7 +85,13 @@ export async function rejectVehicle(vehicleId: string, moderatorId: string, reas
     await tx.update(vehicles).set({ status: "rejected", rejectionReason: reason }).where(eq(vehicles.id, vehicleId));
     await tx.insert(moderationActions).values({ vehicleId, moderatorId, action: "reject", reason });
     await logAudit(
-      { actorId: moderatorId, action: "vehicle.reject", entityType: "vehicle", entityId: v.number, metadata: { reason } },
+      {
+        actorId: moderatorId,
+        action: "vehicle.reject",
+        entityType: "vehicle",
+        entityId: v.number,
+        metadata: { reason },
+      },
       tx,
     );
   });
@@ -107,7 +117,13 @@ export async function blockVehicle(vehicleId: string, moderatorId: string, reaso
       .where(eq(vehicles.id, vehicleId));
     await tx.insert(moderationActions).values({ vehicleId, moderatorId, action: "block", reason });
     await logAudit(
-      { actorId: moderatorId, action: "vehicle.block", entityType: "vehicle", entityId: v.number, metadata: { reason } },
+      {
+        actorId: moderatorId,
+        action: "vehicle.block",
+        entityType: "vehicle",
+        entityId: v.number,
+        metadata: { reason },
+      },
       tx,
     );
   });

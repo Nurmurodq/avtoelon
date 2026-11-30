@@ -2,19 +2,58 @@ import { describe, expect, it } from "vitest";
 
 import { containsContactInfo, uzPhone } from "@/lib/validation/common";
 import { dealershipSchema, profileSchema } from "@/lib/validation/profile";
-import { saveDraftSchema, searchParamsSchema, vehicleBasicsSchema, vehiclePricingSchema, vehicleSpecsSchema } from "@/lib/validation/vehicle";
+import {
+  saveDraftSchema,
+  searchParamsSchema,
+  vehicleBasicsSchema,
+  vehiclePricingSchema,
+  vehicleSpecsSchema,
+} from "@/lib/validation/vehicle";
 
 describe("vehicle schemas", () => {
   it("coerces and validates basics", () => {
-    const parsed = vehicleBasicsSchema.parse({ brandId: "1", modelId: "2", year: "2021", trim: "", bodyType: "sedan", condition: "used" });
+    const parsed = vehicleBasicsSchema.parse({
+      brandId: "1",
+      modelId: "2",
+      year: "2021",
+      trim: "",
+      bodyType: "sedan",
+      condition: "used",
+    });
     expect(parsed).toEqual({ brandId: 1, modelId: 2, year: 2021, trim: null, bodyType: "sedan", condition: "used" });
-    expect(vehicleBasicsSchema.safeParse({ brandId: 1, modelId: 2, year: 1900, bodyType: "sedan", condition: "used" }).success).toBe(false);
-    expect(vehicleBasicsSchema.safeParse({ brandId: 1, modelId: 2, year: new Date().getFullYear() + 2, bodyType: "sedan", condition: "used" }).success).toBe(false);
+    expect(
+      vehicleBasicsSchema.safeParse({ brandId: 1, modelId: 2, year: 1900, bodyType: "sedan", condition: "used" })
+        .success,
+    ).toBe(false);
+    expect(
+      vehicleBasicsSchema.safeParse({
+        brandId: 1,
+        modelId: 2,
+        year: new Date().getFullYear() + 2,
+        bodyType: "sedan",
+        condition: "used",
+      }).success,
+    ).toBe(false);
   });
 
   it("validates specs incl. optional numbers and VIN", () => {
-    const base = { fuelType: "petrol", transmission: "automatic", driveType: "fwd", mileageKm: "45000", color: "white", paintCondition: "original", customsCleared: true, features: ["abs"] };
-    const ok = vehicleSpecsSchema.parse({ ...base, engineVolume: "1.5", powerHp: "", ownersCount: "", vin: "xwb4a11bvda123456" });
+    const base = {
+      fuelType: "petrol",
+      transmission: "automatic",
+      driveType: "fwd",
+      mileageKm: "45000",
+      color: "white",
+      paintCondition: "original",
+      customsCleared: true,
+      features: ["abs"],
+    };
+    const ok = vehicleSpecsSchema.parse({
+      ...base,
+      engineVolume: "1.5",
+      powerHp: "",
+      ownersCount: "",
+      vin: "xwb4a11bvda123456",
+    });
     expect(ok.engineVolume).toBe(1.5);
     expect(ok.powerHp).toBeNull();
     expect(ok.vin).toBe("XWB4A11BVDA123456");
@@ -49,7 +88,14 @@ describe("vehicle schemas", () => {
 
 describe("search params", () => {
   it("parses arrays, csv lists and drops unknown values", () => {
-    const p = searchParamsSchema.parse({ fuel: "petrol,electric,plutonium", body: ["sedan"], priceMax: "20000", page: "3", sort: "price_asc", seller: "dealer" });
+    const p = searchParamsSchema.parse({
+      fuel: "petrol,electric,plutonium",
+      body: ["sedan"],
+      priceMax: "20000",
+      page: "3",
+      sort: "price_asc",
+      seller: "dealer",
+    });
     expect(p.fuel).toEqual(["petrol", "electric"]);
     expect(p.body).toEqual(["sedan"]);
     expect(p.priceMax).toBe(20000);
@@ -86,7 +132,13 @@ describe("common validators", () => {
 
   it("validates profile and dealership forms", () => {
     expect(profileSchema.safeParse({ fullName: "A", locale: "uz", emailNotifications: true }).success).toBe(false);
-    const d = dealershipSchema.safeParse({ name: "Premium", tin: "12345", phone: "+998901234567", regionCode: "tashkent-city", website: "not a url" });
+    const d = dealershipSchema.safeParse({
+      name: "Premium",
+      tin: "12345",
+      phone: "+998901234567",
+      regionCode: "tashkent-city",
+      website: "not a url",
+    });
     expect(d.success).toBe(false);
     if (!d.success) {
       const paths = d.error.issues.map((i) => i.path.join("."));

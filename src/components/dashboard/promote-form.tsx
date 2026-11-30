@@ -17,7 +17,15 @@ import type { PlanView } from "@/modules/payments/queries";
 
 const ICON = { featured: Crown, top: Rocket, urgent: Flame } as const;
 
-export function PromoteForm({ vehicleId, plans, providers }: { vehicleId: string; plans: PlanView[]; providers: PaymentProvider[] }) {
+export function PromoteForm({
+  vehicleId,
+  plans,
+  providers,
+}: {
+  vehicleId: string;
+  plans: PlanView[];
+  providers: PaymentProvider[];
+}) {
   const t = useTranslations("promote");
   const locale = useLocale() as AppLocale;
   const errorMessage = useErrorMessage();
@@ -65,12 +73,23 @@ export function PromoteForm({ vehicleId, plans, providers }: { vehicleId: string
                     <Check className="size-3.5" />
                   </span>
                 ) : null}
-                <span className={cn("grid size-10 place-items-center rounded-xl", p.type === "featured" ? "bg-amber-400 text-ink" : p.type === "top" ? "bg-primary text-white" : "bg-red-500 text-white")}>
+                <span
+                  className={cn(
+                    "grid size-10 place-items-center rounded-xl",
+                    p.type === "featured"
+                      ? "bg-amber-400 text-ink"
+                      : p.type === "top"
+                        ? "bg-primary text-white"
+                        : "bg-red-500 text-white",
+                  )}
+                >
                   <Icon className="size-5" />
                 </span>
                 <span className="mt-4 font-heading font-bold">{p.name[locale]}</span>
                 <span className="mt-1 text-sm text-muted-foreground">{p.description[locale]}</span>
-                <span className="mt-4 font-heading text-xl font-extrabold">{formatPrice(p.priceUzs, "UZS", locale)}</span>
+                <span className="mt-4 font-heading text-xl font-extrabold">
+                  {formatPrice(p.priceUzs, "UZS", locale)}
+                </span>
                 <span className="text-xs text-muted-foreground">{t("days", { count: p.durationDays })}</span>
               </button>
             );

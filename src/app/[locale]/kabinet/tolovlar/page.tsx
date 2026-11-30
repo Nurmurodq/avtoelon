@@ -10,7 +10,14 @@ import { formatDate, formatPrice } from "@/lib/format";
 import { getMyPayments } from "@/modules/payments/queries";
 import { requirePageUser } from "@/server/page-auth";
 
-const VARIANT = { paid: "success", pending: "warning", processing: "info", cancelled: "muted", failed: "destructive", refunded: "secondary" } as const;
+const VARIANT = {
+  paid: "success",
+  pending: "warning",
+  processing: "info",
+  cancelled: "muted",
+  failed: "destructive",
+  refunded: "secondary",
+} as const;
 
 async function Payments({ searchParams }: { searchParams: PageProps<"/[locale]/kabinet/tolovlar">["searchParams"] }) {
   const user = await requirePageUser("/kabinet/tolovlar");
@@ -61,7 +68,9 @@ async function Payments({ searchParams }: { searchParams: PageProps<"/[locale]/k
                     {formatDate(p.createdAt, locale)}
                     <span className="block max-w-56 truncate text-xs text-muted-foreground">{p.description}</span>
                   </TableCell>
-                  <TableCell className="hidden font-semibold md:table-cell">{formatPrice(p.amountUzs, "UZS", locale)}</TableCell>
+                  <TableCell className="hidden font-semibold md:table-cell">
+                    {formatPrice(p.amountUzs, "UZS", locale)}
+                  </TableCell>
                   <TableCell>
                     <Badge variant={VARIANT[p.status]}>{t(`paymentStatus.${p.status}`)}</Badge>
                   </TableCell>

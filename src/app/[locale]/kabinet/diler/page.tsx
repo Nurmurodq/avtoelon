@@ -14,15 +14,39 @@ import { requirePageUser } from "@/server/page-auth";
 
 async function Dealership() {
   const user = await requirePageUser("/kabinet/diler");
-  const [t, regions, dealership] = await Promise.all([getTranslations("dealers"), getRegions(), getOwnDealership(user.id)]);
+  const [t, regions, dealership] = await Promise.all([
+    getTranslations("dealers"),
+    getRegions(),
+    getOwnDealership(user.id),
+  ]);
   const stats = dealership?.status === "verified" ? await getDealerStats(dealership.id) : null;
 
   const status = dealership
     ? {
-        pending: { icon: Clock, title: t("statusPending"), text: t("statusPendingText"), tone: "bg-amber-50 text-amber-900 border-amber-200" },
-        verified: { icon: BadgeCheck, title: t("statusVerified"), text: null, tone: "bg-emerald-50 text-emerald-900 border-emerald-200" },
-        rejected: { icon: XCircle, title: t("statusRejected"), text: dealership.statusReason, tone: "bg-destructive/5 text-destructive border-destructive/30" },
-        suspended: { icon: XCircle, title: t("statusSuspended"), text: dealership.statusReason, tone: "bg-destructive/5 text-destructive border-destructive/30" },
+        pending: {
+          icon: Clock,
+          title: t("statusPending"),
+          text: t("statusPendingText"),
+          tone: "bg-amber-50 text-amber-900 border-amber-200",
+        },
+        verified: {
+          icon: BadgeCheck,
+          title: t("statusVerified"),
+          text: null,
+          tone: "bg-emerald-50 text-emerald-900 border-emerald-200",
+        },
+        rejected: {
+          icon: XCircle,
+          title: t("statusRejected"),
+          text: dealership.statusReason,
+          tone: "bg-destructive/5 text-destructive border-destructive/30",
+        },
+        suspended: {
+          icon: XCircle,
+          title: t("statusSuspended"),
+          text: dealership.statusReason,
+          tone: "bg-destructive/5 text-destructive border-destructive/30",
+        },
       }[dealership.status]
     : null;
 
@@ -53,7 +77,11 @@ async function Dealership() {
       ) : null}
       {stats ? (
         <div className="mb-6 grid gap-4 sm:grid-cols-3">
-          <StatCard label={t("statsInventory")} value={groupDigits(stats.inventory)} icon={<Car className="size-4" />} />
+          <StatCard
+            label={t("statsInventory")}
+            value={groupDigits(stats.inventory)}
+            icon={<Car className="size-4" />}
+          />
           <StatCard label={t("statsViews")} value={groupDigits(stats.views)} icon={<Eye className="size-4" />} />
           <StatCard label={t("statsLeads")} value={groupDigits(stats.leads)} icon={<PhoneCall className="size-4" />} />
         </div>

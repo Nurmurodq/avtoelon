@@ -35,12 +35,18 @@ export async function PaginationNav({
     const qs = params.toString();
     return `${basePath}${qs ? `?${qs}` : ""}`;
   };
-  const itemClass = "grid h-10 min-w-10 place-items-center rounded-lg border px-3 text-sm font-medium transition-colors";
+  const itemClass =
+    "grid h-10 min-w-10 place-items-center rounded-lg border px-3 text-sm font-medium transition-colors";
 
   return (
     <nav aria-label={t("page")} className="mt-10 flex items-center justify-center gap-1.5">
       {page > 1 ? (
-        <Link href={href(page - 1)} className={cn(itemClass, "border-border hover:bg-muted")} aria-label={t("previous")} rel="prev">
+        <Link
+          href={href(page - 1)}
+          className={cn(itemClass, "border-border hover:bg-muted")}
+          aria-label={t("previous")}
+          rel="prev"
+        >
           <ChevronLeft className="size-4" />
         </Link>
       ) : null}
@@ -54,14 +60,22 @@ export async function PaginationNav({
             key={p}
             href={href(p)}
             aria-current={p === page ? "page" : undefined}
-            className={cn(itemClass, p === page ? "border-primary bg-primary text-white" : "border-border hover:bg-muted")}
+            className={cn(
+              itemClass,
+              p === page ? "border-primary bg-primary text-white" : "border-border hover:bg-muted",
+            )}
           >
             {p}
           </Link>
         ),
       )}
       {page < totalPages ? (
-        <Link href={href(page + 1)} className={cn(itemClass, "border-border hover:bg-muted")} aria-label={t("nextPage")} rel="next">
+        <Link
+          href={href(page + 1)}
+          className={cn(itemClass, "border-border hover:bg-muted")}
+          aria-label={t("nextPage")}
+          rel="next"
+        >
           <ChevronRight className="size-4" />
         </Link>
       ) : null}

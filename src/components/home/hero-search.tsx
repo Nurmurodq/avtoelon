@@ -58,7 +58,10 @@ export function HeroSearch({ catalog }: { catalog: CatalogBrand[] }) {
         </SelectContent>
       </Select>
       <Select value={model} onValueChange={setModel} disabled={brand === ALL}>
-        <SelectTrigger aria-label={t("allModels")} className="h-12 w-full border-0 bg-white text-ink disabled:opacity-80">
+        <SelectTrigger
+          aria-label={t("allModels")}
+          className="h-12 w-full border-0 bg-white text-ink disabled:opacity-80"
+        >
           <SelectValue placeholder={t("allModels")} />
         </SelectTrigger>
         <SelectContent className="max-h-80">

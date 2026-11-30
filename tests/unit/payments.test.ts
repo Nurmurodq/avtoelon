@@ -3,8 +3,20 @@ import { createHash } from "node:crypto";
 import { beforeEach, describe, expect, it } from "vitest";
 
 import type { Payment } from "@/db/schema";
-import { buildClickCheckoutUrl, CLICK_ERRORS, clickSignature, handleClickRequest, type ClickParams } from "@/modules/payments/click";
-import { buildPaymeCheckoutUrl, handlePaymeRequest, PAYME_ERRORS, PAYME_TIMEOUT_MS, verifyPaymeAuth } from "@/modules/payments/payme";
+import {
+  buildClickCheckoutUrl,
+  CLICK_ERRORS,
+  clickSignature,
+  handleClickRequest,
+  type ClickParams,
+} from "@/modules/payments/click";
+import {
+  buildPaymeCheckoutUrl,
+  handlePaymeRequest,
+  PAYME_ERRORS,
+  PAYME_TIMEOUT_MS,
+  verifyPaymeAuth,
+} from "@/modules/payments/payme";
 import type { PaymentsRepo } from "@/modules/payments/types";
 
 function makePayment(overrides: Partial<Payment> = {}): Payment {
@@ -50,7 +62,9 @@ class MemoryRepo implements PaymentsRepo {
     await this.update(id, { status: "paid", paidAt: new Date() });
   }
   async listByProviderCreateTime(provider: Payment["provider"], from: number, to: number) {
-    return this.payments.filter((p) => p.provider === provider && (p.providerCreateTime ?? 0) >= from && (p.providerCreateTime ?? 0) <= to);
+    return this.payments.filter(
+      (p) => p.provider === provider && (p.providerCreateTime ?? 0) >= from && (p.providerCreateTime ?? 0) <= to,
+    );
   }
 }
 
@@ -95,8 +109,12 @@ describe("Click Shop API", () => {
   });
 
   it("rejects wrong amount and unknown order", async () => {
-    expect((await handleClickRequest(clickParams("0", { amount: "1000.00" }), CLICK, repo)).error).toBe(CLICK_ERRORS.INCORRECT_AMOUNT);
-    expect((await handleClickRequest(clickParams("0", { merchant_trans_id: "999999" }), CLICK, repo)).error).toBe(CLICK_ERRORS.ORDER_NOT_FOUND);
+    expect((await handleClickRequest(clickParams("0", { amount: "1000.00" }), CLICK, repo)).error).toBe(
+      CLICK_ERRORS.INCORRECT_AMOUNT,
+    );
+    expect((await handleClickRequest(clickParams("0", { merchant_trans_id: "999999" }), CLICK, repo)).error).toBe(
+      CLICK_ERRORS.ORDER_NOT_FOUND,
+    );
   });
 
   it("runs prepare → complete and fulfils exactly once", async () => {
@@ -122,7 +140,15 @@ describe("Click Shop API", () => {
   });
 
   it("builds checkout URL", () => {
-    const url = new URL(buildClickCheckoutUrl({ serviceId: "1", merchantId: "2", amount: 49000, orderNumber: 500001, returnUrl: "https://a.uz/r" }));
+    const url = new URL(
+      buildClickCheckoutUrl({
+        serviceId: "1",
+        merchantId: "2",
+        amount: 49000,
+        orderNumber: 500001,
+        returnUrl: "https://a.uz/r",
+      }),
+    );
     expect(url.searchParams.get("transaction_param")).toBe("500001");
     expect(url.searchParams.get("amount")).toBe("49000.00");
   });
@@ -156,23 +182,38 @@ describe("Payme Merchant API", () => {
   });
 
   it("handles the full create → perform lifecycle idempotently", async () => {
-    const create = await call("CreateTransaction", { id: "tx-1", time: now, amount: 4_900_000, account: { order_id: "500001" } });
+    const create = await call("CreateTransaction", {
+      id: "tx-1",
+      time: now,
+      amount: 4_900_000,
+      account: { order_id: "500001" },
+    });
     expect(create).toMatchObject({ result: { state: 1, create_time: now } });
     // repeated create with same id returns the same transaction
-    expect(await call("CreateTransaction", { id: "tx-1", time: now, amount: 4_900_000, account: { order_id: "500001" } })).toMatchObject({ result: { state: 1 } });
+    expect(
+      await call("CreateTransaction", { id: "tx-1", time: now, amount: 4_900_000, account: { order_id: "500001" } }),
+    ).toMatchObject({ result: { state: 1 } });
     // a second transaction for the same order is refused
-    expect(await call("CreateTransaction", { id: "tx-2", time: now, amount: 4_900_000, account: { order_id: "500001" } })).toMatchObject({
+    expect(
+      await call("CreateTransaction", { id: "tx-2", time: now, amount: 4_900_000, account: { order_id: "500001" } }),
+    ).toMatchObject({
       error: { code: PAYME_ERRORS.ORDER_UNAVAILABLE },
     });
 
     const perform = await call("PerformTransaction", { id: "tx-1" }, now + 1000);
     expect(perform).toMatchObject({ result: { state: 2, perform_time: now + 1000 } });
     expect(repo.fulfilled).toEqual(["pay-1"]);
-    expect(await call("PerformTransaction", { id: "tx-1" }, now + 5000)).toMatchObject({ result: { state: 2, perform_time: now + 1000 } });
+    expect(await call("PerformTransaction", { id: "tx-1" }, now + 5000)).toMatchObject({
+      result: { state: 2, perform_time: now + 1000 },
+    });
     expect(repo.fulfilled).toHaveLength(1);
 
-    expect(await call("CancelTransaction", { id: "tx-1", reason: 5 })).toMatchObject({ error: { code: PAYME_ERRORS.CANNOT_CANCEL } });
-    expect(await call("CheckTransaction", { id: "tx-1" })).toMatchObject({ result: { state: 2, transaction: "500001" } });
+    expect(await call("CancelTransaction", { id: "tx-1", reason: 5 })).toMatchObject({
+      error: { code: PAYME_ERRORS.CANNOT_CANCEL },
+    });
+    expect(await call("CheckTransaction", { id: "tx-1" })).toMatchObject({
+      result: { state: 2, transaction: "500001" },
+    });
   });
 
   it("cancels created transactions and times out stale ones", async () => {
@@ -185,12 +226,21 @@ describe("Payme Merchant API", () => {
   it("returns statement and unknown-method errors", async () => {
     await call("CreateTransaction", { id: "tx-1", time: now, amount: 4_900_000, account: { order_id: "500001" } });
     const st = await call("GetStatement", { from: now - 1, to: now + 1 });
-    expect(st).toMatchObject({ result: { transactions: [{ id: "tx-1", amount: 4_900_000, account: { order_id: "500001" } }] } });
+    expect(st).toMatchObject({
+      result: { transactions: [{ id: "tx-1", amount: 4_900_000, account: { order_id: "500001" } }] },
+    });
     expect(await call("Hack", {})).toMatchObject({ error: { code: PAYME_ERRORS.METHOD_NOT_FOUND } });
   });
 
   it("builds base64 checkout URL", () => {
-    const url = buildPaymeCheckoutUrl({ checkoutUrl: "https://checkout.paycom.uz", merchantId: "m1", orderNumber: 500001, amountUzs: 49000, returnUrl: "https://a.uz/r", locale: "ru" });
+    const url = buildPaymeCheckoutUrl({
+      checkoutUrl: "https://checkout.paycom.uz",
+      merchantId: "m1",
+      orderNumber: 500001,
+      amountUzs: 49000,
+      returnUrl: "https://a.uz/r",
+      locale: "ru",
+    });
     const decoded = Buffer.from(url.split("/").pop()!, "base64").toString();
     expect(decoded).toBe("m=m1;ac.order_id=500001;a=4900000;c=https://a.uz/r;l=ru");
   });

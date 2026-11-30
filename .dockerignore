@@ -1,0 +1,14 @@
+.git
+.next
+node_modules
+.env*
+!.env.example
+supabase/.env
+supabase/.temp
+test-results
+playwright-report
+storybook-static
+coverage
+.seed-cache
+tests
+*.md

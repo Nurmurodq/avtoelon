@@ -34,7 +34,14 @@ export function ReasonDialog({
         <DialogHeader>
           <DialogTitle>{title}</DialogTitle>
         </DialogHeader>
-        <Textarea value={reason} onChange={(e) => setReason(e.target.value)} placeholder={placeholder} rows={4} maxLength={500} autoFocus />
+        <Textarea
+          value={reason}
+          onChange={(e) => setReason(e.target.value)}
+          placeholder={placeholder}
+          rows={4}
+          maxLength={500}
+          autoFocus
+        />
         <DialogFooter>
           <Button variant="outline" onClick={() => onOpenChange(false)}>
             {cancelLabel}

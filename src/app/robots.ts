@@ -9,7 +9,10 @@ export default function robots(): MetadataRoute.Robots {
       {
         userAgent: "*",
         allow: "/",
-        disallow: [...privatePaths, ...["ru", "en"].flatMap((l) => privatePaths.filter((p) => p !== "/api/").map((p) => `/${l}${p}`))],
+        disallow: [
+          ...privatePaths,
+          ...["ru", "en"].flatMap((l) => privatePaths.filter((p) => p !== "/api/").map((p) => `/${l}${p}`)),
+        ],
       },
     ],
     sitemap: `${siteUrl}/sitemap.xml`,

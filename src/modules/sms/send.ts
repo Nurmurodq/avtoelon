@@ -19,14 +19,18 @@ async function eskizLogin(): Promise<string> {
 
   const ttl = 29 * 24 * 3600; // tokens are valid for 30 days
   memoryToken = { value: token, expires: Date.now() + ttl * 1000 };
-  await getRedis()?.set(TOKEN_KEY, token, { ex: ttl }).catch(() => undefined);
+  await getRedis()
+    ?.set(TOKEN_KEY, token, { ex: ttl })
+    .catch(() => undefined);
   return token;
 }
 
 async function eskizToken(forceRefresh = false): Promise<string> {
   if (!forceRefresh) {
     if (memoryToken && memoryToken.expires > Date.now()) return memoryToken.value;
-    const cached = await getRedis()?.get<string>(TOKEN_KEY).catch(() => null);
+    const cached = await getRedis()
+      ?.get<string>(TOKEN_KEY)
+      .catch(() => null);
     if (cached) return cached;
   }
   return eskizLogin();

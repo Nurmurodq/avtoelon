@@ -1,4 +1,3 @@
-
 import sharp, { type Metadata, type Sharp } from "sharp";
 
 import { AppError } from "@/server/errors";

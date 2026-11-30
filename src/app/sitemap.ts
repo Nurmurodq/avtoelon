@@ -6,7 +6,12 @@ import { getCatalog } from "@/modules/catalog/queries";
 import { getSitemapDealers } from "@/modules/dealerships/queries";
 import { getSitemapVehicles } from "@/modules/vehicles/queries";
 
-function entry(path: string, lastModified?: string, priority = 0.6, changeFrequency: MetadataRoute.Sitemap[number]["changeFrequency"] = "daily") {
+function entry(
+  path: string,
+  lastModified?: string,
+  priority = 0.6,
+  changeFrequency: MetadataRoute.Sitemap[number]["changeFrequency"] = "daily",
+) {
   return {
     url: localizedUrl(path, routing.defaultLocale),
     lastModified,

@@ -9,8 +9,12 @@ type Window = `${number} ${"s" | "m" | "h" | "d"}`;
 
 /** Central catalogue of rate limits (requests per window, per identifier). */
 export const RATE_LIMITS = {
+  // Per phone number / account (stops SMS pumping and credential stuffing per victim)…
   otpRequest: { limit: 5, window: "15 m" },
   login: { limit: 10, window: "15 m" },
+  // …plus a looser per-IP ceiling: many Uzbek mobile users share carrier-grade NAT addresses.
+  otpRequestIp: { limit: 40, window: "15 m" },
+  loginIp: { limit: 150, window: "15 m" },
   listingCreate: { limit: 15, window: "1 d" },
   listingUpdate: { limit: 120, window: "1 h" },
   imageUpload: { limit: 80, window: "10 m" },

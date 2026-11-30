@@ -20,7 +20,9 @@ export function Price({
   showSecondary?: boolean;
 }) {
   const secondary =
-    currency === "USD" ? formatCompactUzs(toUzs(price, currency, rate), locale) : formatPrice(toUsd(price, currency, rate), "USD");
+    currency === "USD"
+      ? formatCompactUzs(toUzs(price, currency, rate), locale)
+      : formatPrice(toUsd(price, currency, rate), "USD");
   return (
     <div className={cn("flex flex-col", className)}>
       <span

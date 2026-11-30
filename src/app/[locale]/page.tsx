@@ -55,7 +55,9 @@ export default async function HomePage() {
           <Reveal delay={0.05}>
             <h1 className="mt-5 max-w-3xl font-heading text-4xl leading-[1.05] font-extrabold tracking-tight text-balance sm:text-6xl">
               {t("heroTitle")}{" "}
-              <span className="bg-gradient-to-r from-brand-400 to-sky-300 bg-clip-text text-transparent">{t("heroTitleAccent")}</span>
+              <span className="bg-gradient-to-r from-brand-400 to-sky-300 bg-clip-text text-transparent">
+                {t("heroTitleAccent")}
+              </span>
             </h1>
           </Reveal>
           <Reveal delay={0.1}>
@@ -78,15 +80,33 @@ export default async function HomePage() {
         <BodyTypes />
       </div>
 
-      <Suspense fallback={<div className="container-page py-16"><div className="skeleton-shimmer h-48 rounded-2xl" /></div>}>
+      <Suspense
+        fallback={
+          <div className="container-page py-16">
+            <div className="skeleton-shimmer h-48 rounded-2xl" />
+          </div>
+        }
+      >
         <PopularBrands />
       </Suspense>
 
-      <Suspense fallback={<div className="container-page py-16"><VehicleGridSkeleton count={4} /></div>}>
+      <Suspense
+        fallback={
+          <div className="container-page py-16">
+            <VehicleGridSkeleton count={4} />
+          </div>
+        }
+      >
         <FeaturedVehicles />
       </Suspense>
 
-      <Suspense fallback={<div className="container-page py-16"><VehicleGridSkeleton count={8} /></div>}>
+      <Suspense
+        fallback={
+          <div className="container-page py-16">
+            <VehicleGridSkeleton count={8} />
+          </div>
+        }
+      >
         <LatestVehicles />
       </Suspense>
 

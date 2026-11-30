@@ -7,7 +7,9 @@ import type { AppLocale } from "@/i18n/routing";
 import { alternatesFor } from "@/lib/seo";
 import { getBrandBySlug } from "@/modules/catalog/queries";
 
-export async function generateMetadata({ params }: PageProps<"/[locale]/avtomobillar/marka/[brand]">): Promise<Metadata> {
+export async function generateMetadata({
+  params,
+}: PageProps<"/[locale]/avtomobillar/marka/[brand]">): Promise<Metadata> {
   const { locale, brand: slug } = await params;
   const brand = await getBrandBySlug(slug);
   if (!brand) return {};
@@ -26,5 +28,11 @@ export default async function BrandPage({ params, searchParams }: PageProps<"/[l
   const { brand: slug } = await params;
   const brand = await getBrandBySlug(slug);
   if (!brand) notFound();
-  return <MarketplaceView searchParams={searchParams} lockedBrand={brand.slug} basePath={`/avtomobillar/marka/${brand.slug}`} />;
+  return (
+    <MarketplaceView
+      searchParams={searchParams}
+      lockedBrand={brand.slug}
+      basePath={`/avtomobillar/marka/${brand.slug}`}
+    />
+  );
 }

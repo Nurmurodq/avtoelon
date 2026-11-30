@@ -40,4 +40,3 @@ export const createReportAction = createAction(
     return { duplicate: false };
   },
 );
-

@@ -1,6 +1,17 @@
 "use client";
 
-import { Bell, Building2, CreditCard, Heart, LayoutDashboard, ListChecks, MessageCircle, Plus, ShieldCheck, User } from "lucide-react";
+import {
+  Bell,
+  Building2,
+  CreditCard,
+  Heart,
+  LayoutDashboard,
+  ListChecks,
+  MessageCircle,
+  Plus,
+  ShieldCheck,
+  User,
+} from "lucide-react";
 import { useTranslations } from "next-intl";
 
 import { useSession } from "@/hooks/use-session";
@@ -23,7 +34,10 @@ export function DashboardNav() {
   ];
 
   return (
-    <nav aria-label={t("dashboard")} className="flex gap-1 overflow-x-auto pb-2 lg:flex-col lg:overflow-visible lg:pb-0">
+    <nav
+      aria-label={t("dashboard")}
+      className="flex gap-1 overflow-x-auto pb-2 lg:flex-col lg:overflow-visible lg:pb-0"
+    >
       <Link
         href="/sotish"
         className="mb-3 hidden items-center justify-center gap-2 rounded-xl bg-primary px-4 py-3 text-sm font-semibold text-white shadow-sm hover:bg-primary/90 lg:flex"
@@ -46,13 +60,23 @@ export function DashboardNav() {
             <Icon className="size-4" />
             <span className="whitespace-nowrap">{label}</span>
             {badge ? (
-              <span className={cn("ml-auto rounded-full px-1.5 text-[11px] font-bold", active ? "bg-white text-ink" : "bg-primary text-white")}>{badge}</span>
+              <span
+                className={cn(
+                  "ml-auto rounded-full px-1.5 text-[11px] font-bold",
+                  active ? "bg-white text-ink" : "bg-primary text-white",
+                )}
+              >
+                {badge}
+              </span>
             ) : null}
           </Link>
         );
       })}
       {user?.isStaff ? (
-        <Link href="/admin" className="flex shrink-0 items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium text-primary hover:bg-primary/5 lg:mt-3 lg:border-t lg:pt-4">
+        <Link
+          href="/admin"
+          className="flex shrink-0 items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium text-primary hover:bg-primary/5 lg:mt-3 lg:border-t lg:pt-4"
+        >
           <ShieldCheck className="size-4" />
           <span className="whitespace-nowrap">{t("admin")}</span>
         </Link>

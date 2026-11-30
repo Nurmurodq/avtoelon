@@ -52,7 +52,9 @@ export function AdminNav({ isAdmin, pending, reports }: { isAdmin: boolean; pend
           >
             <Icon className="size-4" />
             <span className="whitespace-nowrap">{label}</span>
-            {badge ? <span className="ml-auto rounded-full bg-primary px-1.5 text-[11px] font-bold text-white">{badge}</span> : null}
+            {badge ? (
+              <span className="ml-auto rounded-full bg-primary px-1.5 text-[11px] font-bold text-white">{badge}</span>
+            ) : null}
           </Link>
         );
       })}

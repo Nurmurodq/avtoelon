@@ -39,7 +39,12 @@ export async function getMyVehicles(userId: string): Promise<OwnerVehicle[]> {
         phoneRevealsCount: vehicles.phoneRevealsCount,
       })
       .from(vehicles)
-      .where(inArray(vehicles.id, rows.map((r) => r.id)));
+      .where(
+        inArray(
+          vehicles.id,
+          rows.map((r) => r.id),
+        ),
+      );
     const byId = new Map(extra.map((e) => [e.id, e]));
     return rows.map((r) => {
       const e = byId.get(r.id)!;
@@ -109,7 +114,12 @@ export async function getOwnerOverview(userId: string) {
     const sum = (k: keyof Omit<DailyPoint, "day">) => full.reduce((acc, p) => acc + p[k], 0);
     return {
       series: full.slice(-14),
-      totals: { views: sum("views"), phoneReveals: sum("phoneReveals"), favorites: sum("favorites"), conversations: conv?.count ?? 0 },
+      totals: {
+        views: sum("views"),
+        phoneReveals: sum("phoneReveals"),
+        favorites: sum("favorites"),
+        conversations: conv?.count ?? 0,
+      },
       counts: counts ?? { active: 0, pending: 0, total: 0 },
     };
   });
@@ -126,7 +136,9 @@ export async function getVehicleSeries(userId: string, vehicleId: string, days =
         messages: vehicleDailyStats.messages,
       })
       .from(vehicleDailyStats)
-      .where(and(eq(vehicleDailyStats.vehicleId, vehicleId), gte(vehicleDailyStats.day, sql`current_date - ${days - 1}`))),
+      .where(
+        and(eq(vehicleDailyStats.vehicleId, vehicleId), gte(vehicleDailyStats.day, sql`current_date - ${days - 1}`)),
+      ),
   );
   return fillSeries(rows, days);
 }

@@ -11,7 +11,14 @@ export type ConversationSummary = {
   id: string;
   role: "buyer" | "seller";
   other: { id: string; name: string | null; avatarUrl: string | null; lastSeenAt: string | null };
-  vehicle: { id: string; title: string; slug: string; cover: string | null; price: number | null; currency: string } | null;
+  vehicle: {
+    id: string;
+    title: string;
+    slug: string;
+    cover: string | null;
+    price: number | null;
+    currency: string;
+  } | null;
   lastMessageAt: string | null;
   lastMessagePreview: string | null;
   lastSenderId: string | null;
@@ -76,7 +83,12 @@ export async function getConversations(userId: string): Promise<ConversationSumm
           ? {
               id: r.vehicleId,
               title: `${r.brandName} ${r.modelName} ${r.vehicleYear}`,
-              slug: vehicleSlug({ brandName: r.brandName, modelName: r.modelName, year: r.vehicleYear, number: r.vehicleNumber }),
+              slug: vehicleSlug({
+                brandName: r.brandName,
+                modelName: r.modelName,
+                year: r.vehicleYear,
+                number: r.vehicleNumber,
+              }),
               cover: r.vehicleCover,
               price: r.vehiclePrice,
               currency: r.vehicleCurrency ?? "USD",
@@ -98,10 +110,7 @@ export async function getMessages(userId: string, conversationId: string, before
       .select({ id: messages.id, senderId: messages.senderId, body: messages.body, createdAt: messages.createdAt })
       .from(messages)
       .where(
-        and(
-          eq(messages.conversationId, conversationId),
-          before ? lt(messages.createdAt, new Date(before)) : undefined,
-        ),
+        and(eq(messages.conversationId, conversationId), before ? lt(messages.createdAt, new Date(before)) : undefined),
       )
       .orderBy(desc(messages.createdAt))
       .limit(60);

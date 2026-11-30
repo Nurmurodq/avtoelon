@@ -23,6 +23,13 @@ type Options<S extends z.ZodType | undefined, A extends AuthLevel> = {
   schema?: S;
   auth: A;
   rateLimit?: RateLimitName;
+  /**
+   * Custom identifier for `rateLimit` derived from the validated input (e.g. phone
+   * number or e-mail). Defaults to the user id, or the hashed client IP.
+   */
+  rateLimitKey?: (input: S extends z.ZodType ? z.output<S> : undefined) => string;
+  /** Additional limit keyed by the hashed client IP. */
+  ipRateLimit?: RateLimitName;
   /** Honeypot: reject submissions where this hidden field is filled in. */
   honeypotField?: string;
 };
@@ -71,11 +78,17 @@ export function createAction<S extends z.ZodType | undefined, A extends AuthLeve
       }
 
       const ip = await getClientIp();
-      if (options.rateLimit) {
-        await enforceRateLimit(options.rateLimit, user?.id ?? hashIdentifier(ip));
+      if (options.ipRateLimit) {
+        await enforceRateLimit(options.ipRateLimit, hashIdentifier(ip));
       }
 
       const input = options.schema ? await options.schema.parseAsync(rawInput) : undefined;
+      if (options.rateLimit) {
+        const key = options.rateLimitKey
+          ? hashIdentifier(options.rateLimitKey(input as never))
+          : (user?.id ?? hashIdentifier(ip));
+        await enforceRateLimit(options.rateLimit, key);
+      }
       const data = await handler(input as never, { user: user as Ctx<A>["user"], ip });
       return { ok: true, data };
     } catch (error) {

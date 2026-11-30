@@ -31,7 +31,9 @@ export async function createTestUser(fullName = "E2E Sotuvchi") {
 }
 
 export async function deleteTestUser(id: string) {
-  await adminClient().auth.admin.deleteUser(id).catch(() => undefined);
+  await adminClient()
+    .auth.admin.deleteUser(id)
+    .catch(() => undefined);
 }
 
 export async function loginWithEmail(page: Page, email: string, next = "/kabinet") {
@@ -44,6 +46,8 @@ export async function loginWithEmail(page: Page, email: string, next = "/kabinet
 }
 
 export async function expectNoHorizontalOverflow(page: Page) {
-  const overflow = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
+  const overflow = await page.evaluate(
+    () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
+  );
   expect(overflow).toBeLessThanOrEqual(1);
 }

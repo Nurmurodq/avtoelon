@@ -26,11 +26,7 @@ async function loadDocuments(ids?: string[]): Promise<VehicleDocument[]> {
     .innerJoin(brands, eq(brands.id, vehicles.brandId))
     .innerJoin(models, eq(models.id, vehicles.modelId))
     .leftJoin(dealerships, eq(dealerships.id, vehicles.dealershipId))
-    .where(
-      ids
-        ? inArray(vehicles.id, ids)
-        : sql`${vehicles.status} = 'active' and ${vehicles.deletedAt} is null`,
-    );
+    .where(ids ? inArray(vehicles.id, ids) : sql`${vehicles.status} = 'active' and ${vehicles.deletedAt} is null`);
 
   const now = Date.now();
   return rows

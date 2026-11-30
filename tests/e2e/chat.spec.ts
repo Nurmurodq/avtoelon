@@ -31,12 +31,18 @@ test("buyer and seller chat in real time", async ({ browser }) => {
 
 test("favorites are saved per user", async ({ page }) => {
   await loginWithEmail(page, "dilshod@autosavdo.local", "/avtomobillar");
-  await page.goto("/avtomobillar?brand=porsche");
+  await page.goto("/avtomobillar?brand=porsche", { waitUntil: "networkidle" });
   const card = page.locator("article:visible").filter({ hasText: "Porsche 911" }).first();
-  const button = card.getByRole("button", { name: /Saralanganlarga qo‘shish|Saralanganlardan olib tashlash/ });
-  if ((await button.getAttribute("aria-pressed")) === "true") await button.click();
-  await card.getByRole("button", { name: "Saralanganlarga qo‘shish" }).click();
-  await expect(card.getByRole("button", { name: "Saralanganlardan olib tashlash" })).toHaveAttribute("aria-pressed", "true");
+  const heart = card.getByRole("button", { name: /Saralanganlarga qo‘shish|Saralanganlardan olib tashlash/ });
+  // Start from a known state (a previous run may have left it favorited).
+  if ((await heart.getAttribute("aria-pressed")) === "true") {
+    await heart.click();
+    await expect(heart).toHaveAttribute("aria-pressed", "false");
+    await expect(page.getByText("Saralanganlardan olib tashlandi")).toBeVisible();
+  }
+  await heart.click();
+  await expect(heart).toHaveAttribute("aria-pressed", "true");
+  await expect(page.getByText("Saralanganlarga qo‘shildi")).toBeVisible();
   await page.goto("/kabinet/saralanganlar");
   await expect(page.locator("article:visible").filter({ hasText: "Porsche 911" })).toBeVisible();
 });

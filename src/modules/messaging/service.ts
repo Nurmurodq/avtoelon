@@ -31,7 +31,11 @@ export async function notifyNewMessage(opts: {
     .limit(1);
   if (existing) return;
 
-  const [sender] = await db.select({ name: profiles.fullName }).from(profiles).where(eq(profiles.id, opts.senderId)).limit(1);
+  const [sender] = await db
+    .select({ name: profiles.fullName })
+    .from(profiles)
+    .where(eq(profiles.id, opts.senderId))
+    .limit(1);
   await notify({
     userId: opts.recipientId,
     type: "new_message",

@@ -18,7 +18,11 @@ import { ActiveFilterChips, MobileFilters, ResultsShell, SortSelect, type Active
 
 type RawSearchParams = Record<string, string | string[] | undefined>;
 
-export function MarketplaceView(props: { searchParams: Promise<RawSearchParams>; lockedBrand?: string; basePath: string }) {
+export function MarketplaceView(props: {
+  searchParams: Promise<RawSearchParams>;
+  lockedBrand?: string;
+  basePath: string;
+}) {
   return (
     <div className="container-page py-8">
       <Suspense fallback={<MarketplaceSkeleton />}>
@@ -63,19 +67,30 @@ async function buildChips(params: SearchParams, lockedBrand: string | undefined)
   const model = brand?.models.find((m) => m.slug === params.model);
   if (model) chips.push({ key: "model", label: model.name });
   if (params.q) chips.push({ key: "q", label: `“${params.q}”` });
-  if (params.region) chips.push({ key: "region", label: regionName(regions.find((r) => r.code === params.region), locale) });
+  if (params.region)
+    chips.push({
+      key: "region",
+      label: regionName(
+        regions.find((r) => r.code === params.region),
+        locale,
+      ),
+    });
   if (params.priceMin !== undefined) chips.push({ key: "priceMin", label: `≥ $${groupDigits(params.priceMin)}` });
   if (params.priceMax !== undefined) chips.push({ key: "priceMax", label: `≤ $${groupDigits(params.priceMax)}` });
-  if (params.yearMin !== undefined) chips.push({ key: "yearMin", label: `${params.yearMin} ${tf("year").toLowerCase()} ≥` });
+  if (params.yearMin !== undefined)
+    chips.push({ key: "yearMin", label: `${params.yearMin} ${tf("year").toLowerCase()} ≥` });
   if (params.yearMax !== undefined) chips.push({ key: "yearMax", label: `≤ ${params.yearMax}` });
-  if (params.mileageMax !== undefined) chips.push({ key: "mileageMax", label: `≤ ${groupDigits(params.mileageMax)} km` });
+  if (params.mileageMax !== undefined)
+    chips.push({ key: "mileageMax", label: `≤ ${groupDigits(params.mileageMax)} km` });
   for (const v of params.fuel) chips.push({ key: "fuel", value: v, label: tv(`fuelTypes.${v}` as never) });
-  for (const v of params.transmission) chips.push({ key: "transmission", value: v, label: tv(`transmissions.${v}` as never) });
+  for (const v of params.transmission)
+    chips.push({ key: "transmission", value: v, label: tv(`transmissions.${v}` as never) });
   for (const v of params.body) chips.push({ key: "body", value: v, label: tv(`bodyTypes.${v}` as never) });
   for (const v of params.condition) chips.push({ key: "condition", value: v, label: tv(`conditions.${v}` as never) });
   for (const v of params.drive) chips.push({ key: "drive", value: v, label: tv(`driveTypes.${v}` as never) });
   for (const v of params.color) chips.push({ key: "color", value: v, label: tv(`colors.${v}` as never) });
-  if (params.seller) chips.push({ key: "seller", label: params.seller === "dealer" ? tf("sellerDealer") : tf("sellerPrivate") });
+  if (params.seller)
+    chips.push({ key: "seller", label: params.seller === "dealer" ? tf("sellerDealer") : tf("sellerPrivate") });
   if (params.credit) chips.push({ key: "credit", label: tf("credit") });
   if (params.exchange) chips.push({ key: "exchange", label: tf("exchange") });
   if (params.customs) chips.push({ key: "customs", label: tf("customs") });
@@ -107,7 +122,11 @@ async function Marketplace({
 
   const brand = catalog.find((b) => b.slug === params.brand);
   const title = brand ? t("brandCarsForSale", { brand: brand.name }) : t("carsForSale");
-  const regionLabel = (code: string | null) => regionName(regions.find((r) => r.code === code), locale);
+  const regionLabel = (code: string | null) =>
+    regionName(
+      regions.find((r) => r.code === code),
+      locale,
+    );
 
   return (
     <>
@@ -130,7 +149,7 @@ async function Marketplace({
 
       <div className="grid gap-8 lg:grid-cols-[300px_1fr]">
         <aside className="hidden self-start lg:sticky lg:top-20 lg:block">
-          <div className="max-h-[calc(100dvh-6rem)] overflow-y-auto rounded-2xl border border-border/70 bg-card p-5 shadow-card [scrollbar-width:thin]">
+          <div className="max-h-[calc(100dvh-6rem)] [scrollbar-width:thin] overflow-y-auto rounded-2xl border border-border/70 bg-card p-5 shadow-card">
             <FilterPanel catalog={catalog} regions={regions} lockedBrand={lockedBrand} />
           </div>
         </aside>
@@ -165,7 +184,12 @@ async function Marketplace({
                   />
                 ))}
               </VehicleGrid>
-              <PaginationNav page={result.page} totalPages={result.totalPages} basePath={basePath} query={toQuery(raw)} />
+              <PaginationNav
+                page={result.page}
+                totalPages={result.totalPages}
+                basePath={basePath}
+                query={toQuery(raw)}
+              />
               <p className="mt-4 text-center text-xs text-muted-foreground">
                 {tc("page")} {result.page} / {result.totalPages}
               </p>

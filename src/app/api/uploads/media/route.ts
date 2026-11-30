@@ -28,7 +28,8 @@ export async function POST(request: NextRequest) {
     const form = await request.formData();
     const kind = String(form.get("kind")) as Kind;
     const file = form.get("file");
-    if (!KINDS.includes(kind) || !(file instanceof File) || file.size > MAX_UPLOAD_BYTES) throw new AppError("VALIDATION");
+    if (!KINDS.includes(kind) || !(file instanceof File) || file.size > MAX_UPLOAD_BYTES)
+      throw new AppError("VALIDATION");
 
     const buffer = Buffer.from(await file.arrayBuffer());
     const processed = kind === "dealer-cover" ? await processCoverImage(buffer) : await processSquareImage(buffer);
@@ -36,7 +37,9 @@ export async function POST(request: NextRequest) {
     const path = `${user.id}/${kind}-${randomUUID()}.webp`;
 
     const supabase = await createSupabaseServerClient();
-    const { error } = await supabase.storage.from(bucket).upload(path, processed, { contentType: "image/webp", cacheControl: "31536000" });
+    const { error } = await supabase.storage
+      .from(bucket)
+      .upload(path, processed, { contentType: "image/webp", cacheControl: "31536000" });
     if (error) throw new AppError("UPLOAD_FAILED", error.message);
     const url = supabase.storage.from(bucket).getPublicUrl(path).data.publicUrl;
 
@@ -57,6 +60,9 @@ export async function POST(request: NextRequest) {
   } catch (error) {
     const actionError = toActionError(error);
     if (actionError.code === "INTERNAL") console.error("[media-upload]", error);
-    return NextResponse.json({ ok: false, error: actionError }, { status: error instanceof AppError ? error.status : 500 });
+    return NextResponse.json(
+      { ok: false, error: actionError },
+      { status: error instanceof AppError ? error.status : 500 },
+    );
   }
 }

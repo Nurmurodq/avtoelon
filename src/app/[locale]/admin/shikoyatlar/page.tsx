@@ -16,14 +16,23 @@ async function Reports({ searchParams }: { searchParams: PageProps<"/[locale]/ad
   await requirePageStaff("/admin/shikoyatlar");
   const sp = await searchParams;
   const status = REPORT_STATUSES.includes(sp.status as ReportStatus) ? (sp.status as ReportStatus) : undefined;
-  const [t, tr, tc, reports] = await Promise.all([getTranslations("admin"), getTranslations("report"), getTranslations("common"), getAdminReports(status)]);
+  const [t, tr, tc, reports] = await Promise.all([
+    getTranslations("admin"),
+    getTranslations("report"),
+    getTranslations("common"),
+    getAdminReports(status),
+  ]);
   return (
     <>
       <PageHeader title={t("nav.reports")} />
       <div className="mb-4">
         <FilterTabs
           active={status ?? "open"}
-          items={REPORT_STATUSES.map((s) => ({ value: s, label: t(`reportStatuses.${s}`), href: s === "open" ? "/admin/shikoyatlar" : `/admin/shikoyatlar?status=${s}` }))}
+          items={REPORT_STATUSES.map((s) => ({
+            value: s,
+            label: t(`reportStatuses.${s}`),
+            href: s === "open" ? "/admin/shikoyatlar" : `/admin/shikoyatlar?status=${s}`,
+          }))}
         />
       </div>
       <AdminCard>
@@ -40,13 +49,21 @@ async function Reports({ searchParams }: { searchParams: PageProps<"/[locale]/ad
             {reports.map((r) => (
               <TableRow key={r.id}>
                 <TableCell className="max-w-64">
-                  <Badge variant="outline" className="mb-1">{r.targetType}</Badge>
+                  <Badge variant="outline" className="mb-1">
+                    {r.targetType}
+                  </Badge>
                   {r.targetType === "vehicle" && r.vehicleSlug ? (
-                    <Link href={`/avtomobillar/${r.vehicleSlug}`} className="block truncate font-medium hover:text-primary">
+                    <Link
+                      href={`/avtomobillar/${r.vehicleSlug}`}
+                      className="block truncate font-medium hover:text-primary"
+                    >
                       {r.brandName} {r.modelName} {r.vehicleYear} · № {r.vehicleNumber}
                     </Link>
                   ) : r.targetType === "dealership" && r.targetDealerSlug ? (
-                    <Link href={`/dilerlar/${r.targetDealerSlug}`} className="block truncate font-medium hover:text-primary">
+                    <Link
+                      href={`/dilerlar/${r.targetDealerSlug}`}
+                      className="block truncate font-medium hover:text-primary"
+                    >
                       {r.targetDealerName}
                     </Link>
                   ) : (
@@ -56,18 +73,28 @@ async function Reports({ searchParams }: { searchParams: PageProps<"/[locale]/ad
                 <TableCell className="max-w-72">
                   <span className="block font-medium">{tr(`reasons.${r.reason}`)}</span>
                   {r.details ? <span className="line-clamp-2 text-xs text-muted-foreground">{r.details}</span> : null}
-                  {r.resolutionNote ? <span className="mt-1 block text-xs text-primary">↳ {r.resolutionNote}</span> : null}
+                  {r.resolutionNote ? (
+                    <span className="mt-1 block text-xs text-primary">↳ {r.resolutionNote}</span>
+                  ) : null}
                 </TableCell>
                 <TableCell className="hidden text-sm md:table-cell">
                   {r.reporterName ?? "—"}
                   <TimeAgo date={r.createdAt} className="block text-xs text-muted-foreground" />
                 </TableCell>
-                <TableCell>{r.status === "open" || r.status === "in_review" ? <ReportControls reportId={r.id} /> : <Badge variant="muted">{t(`reportStatuses.${r.status}`)}</Badge>}</TableCell>
+                <TableCell>
+                  {r.status === "open" || r.status === "in_review" ? (
+                    <ReportControls reportId={r.id} />
+                  ) : (
+                    <Badge variant="muted">{t(`reportStatuses.${r.status}`)}</Badge>
+                  )}
+                </TableCell>
               </TableRow>
             ))}
           </TableBody>
         </Table>
-        {reports.length === 0 ? <p className="p-8 text-center text-sm text-muted-foreground">{t("noResults")}</p> : null}
+        {reports.length === 0 ? (
+          <p className="p-8 text-center text-sm text-muted-foreground">{t("noResults")}</p>
+        ) : null}
       </AdminCard>
     </>
   );

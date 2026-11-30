@@ -38,7 +38,14 @@ async function loadInitial(userId: string, vehicleId: string): Promise<SellWizar
     number: v.number,
     status: v.status,
     rejectionReason: v.rejectionReason,
-    basics: { brandId: v.brandId, modelId: v.modelId, year: v.year, trim: v.trim, bodyType: v.bodyType, condition: v.condition },
+    basics: {
+      brandId: v.brandId,
+      modelId: v.modelId,
+      year: v.year,
+      trim: v.trim,
+      bodyType: v.bodyType,
+      condition: v.condition,
+    },
     specs: v.fuelType
       ? {
           fuelType: v.fuelType,

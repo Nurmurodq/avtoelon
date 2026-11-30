@@ -39,7 +39,11 @@ export function LocaleSwitcher({ className, tone = "default" }: { className?: st
           size="sm"
           aria-label={t("language")}
           disabled={pending}
-          className={cn("gap-1.5 font-semibold", tone === "inverted" && "text-white hover:bg-white/10 hover:text-white", className)}
+          className={cn(
+            "gap-1.5 font-semibold",
+            tone === "inverted" && "text-white hover:bg-white/10 hover:text-white",
+            className,
+          )}
         >
           <Globe className="size-4" />
           {localeLabels[locale as AppLocale].short}

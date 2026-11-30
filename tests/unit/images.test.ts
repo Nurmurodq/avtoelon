@@ -17,7 +17,10 @@ async function gradientJpeg(width: number, height: number, invert = false, withG
   }
   let img = sharp(data, { raw: { width, height, channels } });
   if (withGps) {
-    img = img.withExif({ IFD0: { Artist: "secret-owner" }, IFD3: { GPSLatitudeRef: "N", GPSLatitude: "41/1 18/1 0/1" } });
+    img = img.withExif({
+      IFD0: { Artist: "secret-owner" },
+      IFD3: { GPSLatitudeRef: "N", GPSLatitude: "41/1 18/1 0/1" },
+    });
   }
   return img.jpeg({ quality: 90 }).toBuffer();
 }
@@ -38,7 +41,9 @@ describe("image processing", () => {
   });
 
   it("rejects non-images, tiny images and empty files", async () => {
-    await expect(processVehicleImage(Buffer.from("<?php system($_GET['x']); ?>"))).rejects.toMatchObject({ code: "UPLOAD_FAILED" });
+    await expect(processVehicleImage(Buffer.from("<?php system($_GET['x']); ?>"))).rejects.toMatchObject({
+      code: "UPLOAD_FAILED",
+    });
     await expect(processVehicleImage(await gradientJpeg(100, 80))).rejects.toMatchObject({ code: "UPLOAD_FAILED" });
     await expect(processVehicleImage(Buffer.alloc(0))).rejects.toMatchObject({ code: "UPLOAD_FAILED" });
   });

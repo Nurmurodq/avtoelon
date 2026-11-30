@@ -53,7 +53,8 @@ export async function applyPromotion(
   const [updated] = await executor
     .update(vehicles)
     .set({
-      [opts.type === "featured" ? "featuredUntil" : opts.type === "top" ? "topUntil" : "urgentUntil"]: sql`greatest(coalesce(${column}, now()), now()) + make_interval(days => ${opts.days})`,
+      [opts.type === "featured" ? "featuredUntil" : opts.type === "top" ? "topUntil" : "urgentUntil"]:
+        sql`greatest(coalesce(${column}, now()), now()) + make_interval(days => ${opts.days})`,
       ...(opts.type === "top" ? { bumpedAt: sql`now()` } : {}),
     })
     .where(eq(vehicles.id, opts.vehicleId))
@@ -75,16 +76,14 @@ export async function applyPromotion(
 /** Marks a payment as paid and delivers the purchase exactly once. */
 export async function fulfilPayment(paymentId: string, ctx: InvalidationContext = "route") {
   const result = await db.transaction(async (tx) => {
-    const [payment] = await tx
-      .select()
-      .from(payments)
-      .where(eq(payments.id, paymentId))
-      .for("update")
-      .limit(1);
+    const [payment] = await tx.select().from(payments).where(eq(payments.id, paymentId)).for("update").limit(1);
     if (!payment) throw new AppError("NOT_FOUND");
     if (payment.status === "paid") return null; // idempotent
 
-    await tx.update(payments).set({ status: "paid", paidAt: sql`now()` }).where(eq(payments.id, paymentId));
+    await tx
+      .update(payments)
+      .set({ status: "paid", paidAt: sql`now()` })
+      .where(eq(payments.id, paymentId));
 
     if (!payment.planId || !payment.vehicleId) return { payment, promo: null };
     const [plan] = await tx.select().from(promotionPlans).where(eq(promotionPlans.id, payment.planId)).limit(1);
@@ -161,7 +160,14 @@ export async function createPromotionCheckout(
   if (!availableProviders().includes(input.provider)) throw new AppError("PAYMENT_UNAVAILABLE");
 
   const [vehicle] = await db
-    .select({ id: vehicles.id, status: vehicles.status, ownerId: vehicles.ownerId, brand: brands.name, model: models.name, year: vehicles.year })
+    .select({
+      id: vehicles.id,
+      status: vehicles.status,
+      ownerId: vehicles.ownerId,
+      brand: brands.name,
+      model: models.name,
+      year: vehicles.year,
+    })
     .from(vehicles)
     .innerJoin(brands, eq(brands.id, vehicles.brandId))
     .innerJoin(models, eq(models.id, vehicles.modelId))
@@ -243,8 +249,20 @@ export async function revokePromotion(adminId: string, vehicleId: string, type: 
   await db
     .update(vehiclePromotions)
     .set({ endsAt: sql`now()` })
-    .where(and(eq(vehiclePromotions.vehicleId, vehicleId), eq(vehiclePromotions.type, type), sql`${vehiclePromotions.endsAt} > now()`));
-  await logAudit({ actorId: adminId, action: "promotion.revoke", entityType: "vehicle", entityId: row.number, metadata: { type } });
+    .where(
+      and(
+        eq(vehiclePromotions.vehicleId, vehicleId),
+        eq(vehiclePromotions.type, type),
+        sql`${vehiclePromotions.endsAt} > now()`,
+      ),
+    );
+  await logAudit({
+    actorId: adminId,
+    action: "promotion.revoke",
+    entityType: "vehicle",
+    entityId: row.number,
+    metadata: { type },
+  });
   await invalidateVehicleCaches([row.number]);
   await syncVehiclesToSearch([vehicleId]);
 }

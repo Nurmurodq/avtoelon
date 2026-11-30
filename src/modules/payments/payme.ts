@@ -30,15 +30,28 @@ const MSG: Record<string, Localized> = {
   auth: { uz: "Ruxsat yo‘q", ru: "Недостаточно привилегий", en: "Insufficient privileges" },
   amount: { uz: "Noto‘g‘ri summa", ru: "Неверная сумма", en: "Invalid amount" },
   order: { uz: "Buyurtma topilmadi", ru: "Заказ не найден", en: "Order not found" },
-  orderBusy: { uz: "Buyurtma to‘lanmoqda yoki yopilgan", ru: "Заказ уже оплачивается или закрыт", en: "Order is being paid or closed" },
+  orderBusy: {
+    uz: "Buyurtma to‘lanmoqda yoki yopilgan",
+    ru: "Заказ уже оплачивается или закрыт",
+    en: "Order is being paid or closed",
+  },
   tx: { uz: "Tranzaksiya topilmadi", ru: "Транзакция не найдена", en: "Transaction not found" },
   perform: { uz: "Amalni bajarib bo‘lmaydi", ru: "Невозможно выполнить операцию", en: "Unable to perform operation" },
-  cancel: { uz: "Buyurtma bajarilgan, bekor qilib bo‘lmaydi", ru: "Заказ выполнен, отмена невозможна", en: "Order fulfilled, cannot cancel" },
+  cancel: {
+    uz: "Buyurtma bajarilgan, bekor qilib bo‘lmaydi",
+    ru: "Заказ выполнен, отмена невозможна",
+    en: "Order fulfilled, cannot cancel",
+  },
   method: { uz: "Metod topilmadi", ru: "Метод не найден", en: "Method not found" },
   parse: { uz: "So‘rov xato", ru: "Ошибка разбора запроса", en: "Parse error" },
 };
 
-export type PaymeRequest = { jsonrpc?: string; id?: number | string | null; method?: string; params?: Record<string, unknown> };
+export type PaymeRequest = {
+  jsonrpc?: string;
+  id?: number | string | null;
+  method?: string;
+  params?: Record<string, unknown>;
+};
 export type PaymeResponse =
   | { jsonrpc: "2.0"; id: number | string | null; result: Record<string, unknown> }
   | { jsonrpc: "2.0"; id: number | string | null; error: { code: number; message: Localized; data?: string } };
@@ -85,7 +98,8 @@ async function findOrder(repo: PaymentsRepo, params: Record<string, unknown>): P
   const account = (params.account ?? {}) as Record<string, unknown>;
   const orderNumber = Number(account.order_id);
   const payment = Number.isSafeInteger(orderNumber) ? await repo.findByNumber(orderNumber) : null;
-  if (!payment || payment.provider !== "payme") throw new PaymeError(PAYME_ERRORS.ORDER_NOT_FOUND, MSG.order!, "order_id");
+  if (!payment || payment.provider !== "payme")
+    throw new PaymeError(PAYME_ERRORS.ORDER_NOT_FOUND, MSG.order!, "order_id");
   return payment;
 }
 
@@ -115,7 +129,8 @@ export async function handlePaymeRequest(
     switch (request.method) {
       case "CheckPerformTransaction": {
         const payment = await findOrder(repo, params);
-        if (payment.status !== "pending") throw new PaymeError(PAYME_ERRORS.ORDER_UNAVAILABLE, MSG.orderBusy!, "order_id");
+        if (payment.status !== "pending")
+          throw new PaymeError(PAYME_ERRORS.ORDER_UNAVAILABLE, MSG.orderBusy!, "order_id");
         assertAmount(payment, params);
         return { jsonrpc: "2.0", id, result: { allow: true } };
       }
@@ -132,7 +147,11 @@ export async function handlePaymeRequest(
           return {
             jsonrpc: "2.0",
             id,
-            result: { create_time: existing.providerCreateTime, transaction: String(existing.number), state: STATE.CREATED },
+            result: {
+              create_time: existing.providerCreateTime,
+              transaction: String(existing.number),
+              state: STATE.CREATED,
+            },
           };
         }
 
@@ -148,7 +167,11 @@ export async function handlePaymeRequest(
           providerCreateTime: createTime,
           status: "processing",
         });
-        return { jsonrpc: "2.0", id, result: { create_time: createTime, transaction: String(payment.number), state: STATE.CREATED } };
+        return {
+          jsonrpc: "2.0",
+          id,
+          result: { create_time: createTime, transaction: String(payment.number), state: STATE.CREATED },
+        };
       }
 
       case "PerformTransaction": {
@@ -158,7 +181,11 @@ export async function handlePaymeRequest(
           return {
             jsonrpc: "2.0",
             id,
-            result: { transaction: String(payment.number), perform_time: payment.providerPerformTime, state: STATE.PERFORMED },
+            result: {
+              transaction: String(payment.number),
+              perform_time: payment.providerPerformTime,
+              state: STATE.PERFORMED,
+            },
           };
         }
         if (payment.providerState !== STATE.CREATED) throw new PaymeError(PAYME_ERRORS.CANNOT_PERFORM, MSG.perform!);
@@ -169,7 +196,11 @@ export async function handlePaymeRequest(
         const performTime = now();
         await repo.update(payment.id, { providerState: STATE.PERFORMED, providerPerformTime: performTime });
         await repo.fulfil(payment.id);
-        return { jsonrpc: "2.0", id, result: { transaction: String(payment.number), perform_time: performTime, state: STATE.PERFORMED } };
+        return {
+          jsonrpc: "2.0",
+          id,
+          result: { transaction: String(payment.number), perform_time: performTime, state: STATE.PERFORMED },
+        };
       }
 
       case "CancelTransaction": {
@@ -183,7 +214,11 @@ export async function handlePaymeRequest(
             cancelReason: Number(params.reason ?? 0) || null,
             status: "cancelled",
           });
-          return { jsonrpc: "2.0", id, result: { transaction: String(payment.number), cancel_time: cancelTime, state: STATE.CANCELLED } };
+          return {
+            jsonrpc: "2.0",
+            id,
+            result: { transaction: String(payment.number), cancel_time: cancelTime, state: STATE.CANCELLED },
+          };
         }
         if (payment.providerState === STATE.PERFORMED) {
           // The promotion has already been delivered — refunds are handled manually by support.
@@ -192,7 +227,11 @@ export async function handlePaymeRequest(
         return {
           jsonrpc: "2.0",
           id,
-          result: { transaction: String(payment.number), cancel_time: payment.providerCancelTime, state: payment.providerState },
+          result: {
+            transaction: String(payment.number),
+            cancel_time: payment.providerCancelTime,
+            state: payment.providerState,
+          },
         };
       }
 
@@ -230,7 +269,10 @@ export async function handlePaymeRequest(
     return {
       jsonrpc: "2.0",
       id,
-      error: { code: PAYME_ERRORS.INTERNAL, message: { uz: "Ichki xato", ru: "Внутренняя ошибка", en: "Internal error" } },
+      error: {
+        code: PAYME_ERRORS.INTERNAL,
+        message: { uz: "Ichki xato", ru: "Внутренняя ошибка", en: "Internal error" },
+      },
     };
   }
 }

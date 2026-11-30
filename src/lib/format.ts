@@ -48,7 +48,20 @@ export function formatEngine(volume: number | null | undefined, locale = "uz"): 
 
 const INTL_LOCALE: Record<string, string> = { uz: "uz-Latn-UZ", ru: "ru-RU", en: "en-US" };
 
-const UZ_MONTHS = ["yanvar", "fevral", "mart", "aprel", "may", "iyun", "iyul", "avgust", "sentabr", "oktabr", "noyabr", "dekabr"];
+const UZ_MONTHS = [
+  "yanvar",
+  "fevral",
+  "mart",
+  "aprel",
+  "may",
+  "iyun",
+  "iyul",
+  "avgust",
+  "sentabr",
+  "oktabr",
+  "noyabr",
+  "dekabr",
+];
 
 /** Uzbek dates are formatted manually: browser ICU data for "uz" is often missing. */
 function formatDateUz(d: Date, opts?: Intl.DateTimeFormatOptions): string {

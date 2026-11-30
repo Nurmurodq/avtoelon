@@ -4,7 +4,7 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { Check } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
 import { useMemo } from "react";
-import { Controller, useForm } from "react-hook-form";
+import { Controller, useForm, useWatch } from "react-hook-form";
 import type { z } from "zod";
 
 import { PhoneInput } from "@/components/auth/phone-input";
@@ -47,15 +47,21 @@ export type StepProps<T> = {
 
 /* ------------------------------------------------------------------ Basics */
 
-export function BasicsStep({ formId, defaultValues, onValid, onChange, catalog }: StepProps<VehicleBasics> & { catalog: CatalogBrand[] }) {
+export function BasicsStep({
+  formId,
+  defaultValues,
+  onValid,
+  onChange,
+  catalog,
+}: StepProps<VehicleBasics> & { catalog: CatalogBrand[] }) {
   const t = useTranslations("sell");
   const tv = useTranslations("vehicle");
   const form = useForm<z.input<typeof vehicleBasicsSchema>, unknown, VehicleBasics>({
     resolver: zodResolver(vehicleBasicsSchema),
     defaultValues: { condition: "used", trim: "", ...defaultValues } as z.input<typeof vehicleBasicsSchema>,
   });
-  const { control, register, handleSubmit, watch, setValue, formState } = form;
-  const brandId = watch("brandId");
+  const { control, register, handleSubmit, setValue, formState } = form;
+  const brandId = useWatch({ control, name: "brandId" });
   const models = useMemo(() => catalog.find((b) => b.id === Number(brandId))?.models ?? [], [catalog, brandId]);
   const years = useMemo(() => {
     const max = new Date().getFullYear() + 1;
@@ -64,7 +70,12 @@ export function BasicsStep({ formId, defaultValues, onValid, onChange, catalog }
   const errors = formState.errors;
 
   return (
-    <form id={formId} onSubmit={handleSubmit(onValid)} onChange={() => onChange?.(form.getValues())} className="grid gap-6 sm:grid-cols-2">
+    <form
+      id={formId}
+      onSubmit={handleSubmit(onValid)}
+      onChange={() => onChange?.(form.getValues())}
+      className="grid gap-6 sm:grid-cols-2"
+    >
       <FormRow label={tv("brand")} htmlFor="brandId" error={errors.brandId?.message} required>
         <Controller
           control={control}
@@ -130,7 +141,10 @@ export function BasicsStep({ formId, defaultValues, onValid, onChange, catalog }
           control={control}
           name="year"
           render={({ field }) => (
-            <Select value={field.value ? String(field.value) : undefined} onValueChange={(v) => field.onChange(Number(v))}>
+            <Select
+              value={field.value ? String(field.value) : undefined}
+              onValueChange={(v) => field.onChange(Number(v))}
+            >
               <SelectTrigger id="year" className="w-full" aria-invalid={Boolean(errors.year)}>
                 <SelectValue placeholder={t("selectYear")} />
               </SelectTrigger>
@@ -210,9 +224,9 @@ export function SpecsStep({ formId, defaultValues, onValid, onChange }: StepProp
       ...defaultValues,
     } as z.input<typeof vehicleSpecsSchema>,
   });
-  const { control, register, handleSubmit, watch, formState } = form;
+  const { control, register, handleSubmit, formState } = form;
   const errors = formState.errors;
-  const fuel = watch("fuelType");
+  const fuel = useWatch({ control, name: "fuelType" });
   const emit = () => onChange?.(form.getValues());
 
   return (
@@ -274,12 +288,23 @@ export function SpecsStep({ formId, defaultValues, onValid, onChange }: StepProp
       </FormRow>
 
       <FormRow label={`${tv("mileage")}, km`} htmlFor="mileageKm" error={errors.mileageKm?.message} required>
-        <Input id="mileageKm" inputMode="numeric" placeholder={t("mileagePlaceholder")} {...register("mileageKm")} aria-invalid={Boolean(errors.mileageKm)} />
+        <Input
+          id="mileageKm"
+          inputMode="numeric"
+          placeholder={t("mileagePlaceholder")}
+          {...register("mileageKm")}
+          aria-invalid={Boolean(errors.mileageKm)}
+        />
       </FormRow>
 
       {fuel !== "electric" ? (
         <FormRow label={`${tv("engine")}, L`} htmlFor="engineVolume" error={errors.engineVolume?.message}>
-          <Input id="engineVolume" inputMode="decimal" placeholder={t("enginePlaceholder")} {...register("engineVolume")} />
+          <Input
+            id="engineVolume"
+            inputMode="decimal"
+            placeholder={t("enginePlaceholder")}
+            {...register("engineVolume")}
+          />
         </FormRow>
       ) : null}
 
@@ -313,7 +338,13 @@ export function SpecsStep({ formId, defaultValues, onValid, onChange }: StepProp
       </FormRow>
 
       <FormRow label={tv("vin")} htmlFor="vin" error={errors.vin?.message} hint={t("vinHint")}>
-        <Input id="vin" placeholder={t("vinPlaceholder")} maxLength={17} className="font-mono uppercase" {...register("vin")} />
+        <Input
+          id="vin"
+          placeholder={t("vinPlaceholder")}
+          maxLength={17}
+          className="font-mono uppercase"
+          {...register("vin")}
+        />
       </FormRow>
 
       <FormRow label={tv("color")} error={errors.color?.message} required className="sm:col-span-2">
@@ -341,7 +372,12 @@ export function SpecsStep({ formId, defaultValues, onValid, onChange }: StepProp
                   style={{ background: c.hex }}
                 >
                   {field.value === c.code ? (
-                    <Check className={cn("size-4", ["white", "beige", "yellow", "silver"].includes(c.code) ? "text-ink" : "text-white")} />
+                    <Check
+                      className={cn(
+                        "size-4",
+                        ["white", "beige", "yellow", "silver"].includes(c.code) ? "text-ink" : "text-white",
+                      )}
+                    />
                   ) : null}
                 </button>
               ))}
@@ -430,9 +466,9 @@ export function PricingStep({
       ...defaultValues,
     } as z.input<typeof vehiclePricingSchema>,
   });
-  const { control, register, handleSubmit, watch, formState } = form;
+  const { control, register, handleSubmit, formState } = form;
   const errors = formState.errors;
-  const description = watch("description") ?? "";
+  const description = useWatch({ control, name: "description" }) ?? "";
   const emit = () => onChange?.(form.getValues());
 
   const toggles = [
@@ -457,7 +493,11 @@ export function PricingStep({
             control={control}
             name="currency"
             render={({ field }) => (
-              <div className="grid grid-cols-2 gap-1 rounded-xl bg-muted p-1" role="radiogroup" aria-label={tc("currency")}>
+              <div
+                className="grid grid-cols-2 gap-1 rounded-xl bg-muted p-1"
+                role="radiogroup"
+                aria-label={tc("currency")}
+              >
                 {(["USD", "UZS"] as const).map((c) => (
                   <button
                     key={c}
@@ -468,7 +508,10 @@ export function PricingStep({
                       field.onChange(c);
                       emit();
                     }}
-                    className={cn("rounded-lg px-4 text-sm font-semibold", field.value === c ? "bg-background shadow-sm" : "text-muted-foreground")}
+                    className={cn(
+                      "rounded-lg px-4 text-sm font-semibold",
+                      field.value === c ? "bg-background shadow-sm" : "text-muted-foreground",
+                    )}
                   >
                     {c === "USD" ? "$" : tc("uzs")}
                   </button>
@@ -507,7 +550,13 @@ export function PricingStep({
         hint={`${t("descriptionHint")} · ${description.length}/4000`}
         className="sm:col-span-2"
       >
-        <Textarea id="description" rows={6} maxLength={4000} placeholder={t("descriptionPlaceholder")} {...register("description")} />
+        <Textarea
+          id="description"
+          rows={6}
+          maxLength={4000}
+          placeholder={t("descriptionPlaceholder")}
+          {...register("description")}
+        />
       </FormRow>
 
       <FormRow label={tv("region")} htmlFor="regionCode" error={errors.regionCode?.message} required>

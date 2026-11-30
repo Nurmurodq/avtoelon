@@ -3,7 +3,7 @@
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useLocale, useTranslations } from "next-intl";
 import { useState, useTransition } from "react";
-import { Controller, useForm } from "react-hook-form";
+import { Controller, useForm, useWatch } from "react-hook-form";
 import { toast } from "sonner";
 import type { z } from "zod";
 
@@ -51,10 +51,13 @@ export function ProfileForm({
   const pathname = usePathname();
   const [avatar, setAvatar] = useState(avatarUrl);
   const [pending, startTransition] = useTransition();
-  const form = useForm<Values, unknown, z.output<typeof profileSchema>>({ resolver: zodResolver(profileSchema), defaultValues: defaults });
-  const { register, control, handleSubmit, formState, watch } = form;
+  const form = useForm<Values, unknown, z.output<typeof profileSchema>>({
+    resolver: zodResolver(profileSchema),
+    defaultValues: defaults,
+  });
+  const { register, control, handleSubmit, formState } = form;
   const errors = formState.errors;
-  const name = watch("fullName");
+  const name = useWatch({ control, name: "fullName" });
 
   const onSubmit = handleSubmit((values) =>
     startTransition(async () => {
@@ -75,7 +78,9 @@ export function ProfileForm({
       <section className="flex items-center gap-5 rounded-2xl border border-border/70 bg-card p-6 shadow-card">
         <Avatar className="size-20">
           {avatar ? <AvatarImage src={avatar} alt="" /> : null}
-          <AvatarFallback className="bg-gradient-to-br from-brand-500 to-brand-700 text-xl font-bold text-white">{initials(name)}</AvatarFallback>
+          <AvatarFallback className="bg-gradient-to-br from-brand-500 to-brand-700 text-xl font-bold text-white">
+            {initials(name)}
+          </AvatarFallback>
         </Avatar>
         <div>
           <p className="font-semibold">{t("avatar")}</p>
@@ -150,7 +155,11 @@ export function ProfileForm({
         </FormRow>
         <label className="flex cursor-pointer items-center justify-between gap-4 rounded-xl border p-4 sm:col-span-2">
           <span className="text-sm font-medium">{t("emailNotifications")}</span>
-          <Controller control={control} name="emailNotifications" render={({ field }) => <Switch checked={field.value} onCheckedChange={field.onChange} />} />
+          <Controller
+            control={control}
+            name="emailNotifications"
+            render={({ field }) => <Switch checked={field.value} onCheckedChange={field.onChange} />}
+          />
         </label>
       </section>
       <Button type="submit" size="lg" disabled={pending}>

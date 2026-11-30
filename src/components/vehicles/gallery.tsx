@@ -8,7 +8,14 @@ import { useCallback, useEffect, useState } from "react";
 import { Dialog, DialogContent, DialogTitle } from "@/components/ui/dialog";
 import { cn } from "@/lib/utils";
 
-type GalleryImage = { id: string; urlLg: string; urlSm: string; width: number; height: number; blurDataUrl: string | null };
+type GalleryImage = {
+  id: string;
+  urlLg: string;
+  urlSm: string;
+  width: number;
+  height: number;
+  blurDataUrl: string | null;
+};
 
 export function Gallery({ images, title }: { images: GalleryImage[]; title: string }) {
   const t = useTranslations("vehicle");
@@ -30,7 +37,11 @@ export function Gallery({ images, title }: { images: GalleryImage[]; title: stri
   }, [open, go]);
 
   if (count === 0) {
-    return <div className="grid aspect-[16/10] place-items-center rounded-3xl bg-muted text-muted-foreground">{t("noPhoto")}</div>;
+    return (
+      <div className="grid aspect-[16/10] place-items-center rounded-3xl bg-muted text-muted-foreground">
+        {t("noPhoto")}
+      </div>
+    );
   }
   const current = images[index]!;
 
@@ -81,7 +92,7 @@ export function Gallery({ images, title }: { images: GalleryImage[]; title: stri
       </div>
 
       {count > 1 ? (
-        <div className="flex gap-2 overflow-x-auto pb-1 [scrollbar-width:thin]">
+        <div className="flex [scrollbar-width:thin] gap-2 overflow-x-auto pb-1">
           {images.map((img, i) => (
             <button
               key={img.id}
@@ -119,10 +130,20 @@ export function Gallery({ images, title }: { images: GalleryImage[]; title: stri
           </button>
           {count > 1 ? (
             <>
-              <button type="button" onClick={() => go(-1)} aria-label={t("galleryPrev")} className="absolute top-1/2 left-3 grid size-12 -translate-y-1/2 place-items-center rounded-full bg-white/10 text-white hover:bg-white/20">
+              <button
+                type="button"
+                onClick={() => go(-1)}
+                aria-label={t("galleryPrev")}
+                className="absolute top-1/2 left-3 grid size-12 -translate-y-1/2 place-items-center rounded-full bg-white/10 text-white hover:bg-white/20"
+              >
                 <ChevronLeft className="size-6" />
               </button>
-              <button type="button" onClick={() => go(1)} aria-label={t("galleryNext")} className="absolute top-1/2 right-3 grid size-12 -translate-y-1/2 place-items-center rounded-full bg-white/10 text-white hover:bg-white/20">
+              <button
+                type="button"
+                onClick={() => go(1)}
+                aria-label={t("galleryNext")}
+                className="absolute top-1/2 right-3 grid size-12 -translate-y-1/2 place-items-center rounded-full bg-white/10 text-white hover:bg-white/20"
+              >
                 <ChevronRight className="size-6" />
               </button>
             </>

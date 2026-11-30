@@ -1,0 +1,45 @@
+# Optional local infrastructure for AutoSavdo.
+# Supabase itself runs via the Supabase CLI (`pnpm supabase start`).
+#   docker compose up -d meilisearch redis redis-rest
+#   docker compose --profile app up --build      # production image of the app
+services:
+  meilisearch:
+    image: getmeili/meilisearch:v1.13
+    environment:
+      MEILI_MASTER_KEY: ${MEILISEARCH_API_KEY:-local-dev-master-key-change-me}
+      MEILI_ENV: development
+      MEILI_NO_ANALYTICS: "true"
+    ports: ["7700:7700"]
+    volumes: [meili-data:/meili_data]
+
+  redis:
+    image: redis:7-alpine
+    command: ["redis-server", "--save", "", "--appendonly", "no"]
+
+  # Upstash-compatible REST API on top of Redis (same client as production).
+  redis-rest:
+    image: hiett/serverless-redis-http:latest
+    environment:
+      SRH_MODE: env
+      SRH_TOKEN: ${UPSTASH_REDIS_REST_TOKEN:-local-dev-token}
+      SRH_CONNECTION_STRING: redis://redis:6379
+    ports: ["8079:80"]
+    depends_on: [redis]
+
+  app:
+    profiles: ["app"]
+    build:
+      context: .
+      args:
+        NEXT_PUBLIC_SUPABASE_URL: ${NEXT_PUBLIC_SUPABASE_URL}
+        NEXT_PUBLIC_SUPABASE_ANON_KEY: ${NEXT_PUBLIC_SUPABASE_ANON_KEY}
+        NEXT_PUBLIC_SITE_URL: ${NEXT_PUBLIC_SITE_URL:-http://localhost:3000}
+    env_file: [.env.local]
+    environment:
+      MEILISEARCH_HOST: http://meilisearch:7700
+      UPSTASH_REDIS_REST_URL: http://redis-rest
+    ports: ["3000:3000"]
+    depends_on: [meilisearch, redis-rest]
+
+volumes:
+  meili-data:

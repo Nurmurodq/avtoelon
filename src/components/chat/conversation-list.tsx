@@ -8,7 +8,15 @@ import { Link } from "@/i18n/navigation";
 import { cn, initials } from "@/lib/utils";
 import type { ConversationSummary } from "@/modules/messaging/queries";
 
-export async function ConversationList({ conversations, activeId, userId }: { conversations: ConversationSummary[]; activeId?: string; userId: string }) {
+export async function ConversationList({
+  conversations,
+  activeId,
+  userId,
+}: {
+  conversations: ConversationSummary[];
+  activeId?: string;
+  userId: string;
+}) {
   const t = await getTranslations("chat");
   await getLocale();
   if (conversations.length === 0) {
@@ -37,13 +45,19 @@ export async function ConversationList({ conversations, activeId, userId }: { co
               {c.vehicle?.cover ? (
                 <Image src={c.vehicle.cover} alt="" fill sizes="56px" className="object-cover" />
               ) : (
-                <span className="grid size-full place-items-center text-sm font-semibold text-muted-foreground">{initials(c.other.name)}</span>
+                <span className="grid size-full place-items-center text-sm font-semibold text-muted-foreground">
+                  {initials(c.other.name)}
+                </span>
               )}
             </span>
             <span className="min-w-0 flex-1">
               <span className="flex items-center justify-between gap-2">
-                <span className={cn("truncate text-sm", c.unread ? "font-bold" : "font-semibold")}>{c.other.name ?? "AutoSavdo"}</span>
-                {c.lastMessageAt ? <TimeAgo date={c.lastMessageAt} className="shrink-0 text-[11px] text-muted-foreground" /> : null}
+                <span className={cn("truncate text-sm", c.unread ? "font-bold" : "font-semibold")}>
+                  {c.other.name ?? "AutoSavdo"}
+                </span>
+                {c.lastMessageAt ? (
+                  <TimeAgo date={c.lastMessageAt} className="shrink-0 text-[11px] text-muted-foreground" />
+                ) : null}
               </span>
               <span className="block truncate text-xs text-primary">{c.vehicle?.title ?? t("listingRemoved")}</span>
               <span className="mt-0.5 flex items-center justify-between gap-2">
@@ -52,7 +66,9 @@ export async function ConversationList({ conversations, activeId, userId }: { co
                   {c.lastMessagePreview}
                 </span>
                 {c.unread ? (
-                  <span className="grid h-5 min-w-5 shrink-0 place-items-center rounded-full bg-primary px-1.5 text-[11px] font-bold text-white">{c.unread}</span>
+                  <span className="grid h-5 min-w-5 shrink-0 place-items-center rounded-full bg-primary px-1.5 text-[11px] font-bold text-white">
+                    {c.unread}
+                  </span>
                 ) : null}
               </span>
             </span>

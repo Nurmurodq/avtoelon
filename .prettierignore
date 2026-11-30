@@ -1,0 +1,11 @@
+.next
+node_modules
+pnpm-lock.yaml
+supabase/migrations/meta
+supabase/.temp
+playwright-report
+test-results
+storybook-static
+coverage
+public
+.seed-cache

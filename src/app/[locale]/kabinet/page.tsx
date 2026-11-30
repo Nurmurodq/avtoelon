@@ -12,7 +12,11 @@ import { requirePageUser } from "@/server/page-auth";
 
 async function Overview() {
   const user = await requirePageUser("/kabinet");
-  const [t, locale, overview] = await Promise.all([getTranslations("dashboard"), getLocale(), getOwnerOverview(user.id)]);
+  const [t, locale, overview] = await Promise.all([
+    getTranslations("dashboard"),
+    getLocale(),
+    getOwnerOverview(user.id),
+  ]);
   return (
     <>
       <PageHeader
@@ -38,10 +42,26 @@ async function Overview() {
       ) : null}
       <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-5">
         <StatCard label={t("statsActive")} value={overview.counts.active} icon={<ListChecks className="size-4" />} />
-        <StatCard label={t("statsViews")} value={groupDigits(overview.totals.views)} icon={<Eye className="size-4" />} />
-        <StatCard label={t("statsPhone")} value={groupDigits(overview.totals.phoneReveals)} icon={<Phone className="size-4" />} />
-        <StatCard label={t("statsFavorites")} value={groupDigits(overview.totals.favorites)} icon={<Heart className="size-4" />} />
-        <StatCard label={t("statsMessages")} value={groupDigits(overview.totals.conversations)} icon={<MessageCircle className="size-4" />} />
+        <StatCard
+          label={t("statsViews")}
+          value={groupDigits(overview.totals.views)}
+          icon={<Eye className="size-4" />}
+        />
+        <StatCard
+          label={t("statsPhone")}
+          value={groupDigits(overview.totals.phoneReveals)}
+          icon={<Phone className="size-4" />}
+        />
+        <StatCard
+          label={t("statsFavorites")}
+          value={groupDigits(overview.totals.favorites)}
+          icon={<Heart className="size-4" />}
+        />
+        <StatCard
+          label={t("statsMessages")}
+          value={groupDigits(overview.totals.conversations)}
+          icon={<MessageCircle className="size-4" />}
+        />
       </div>
       <section className="mt-6 rounded-2xl border border-border/70 bg-card p-6 shadow-card">
         <h2 className="font-heading text-lg font-bold">{t("viewsChart")}</h2>

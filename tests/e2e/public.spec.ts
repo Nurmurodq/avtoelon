@@ -33,9 +33,11 @@ test.describe("public marketplace", () => {
     await page.getByRole("combobox", { name: "Saralash" }).click();
     await page.getByRole("option", { name: "Avval arzonlari" }).click();
     await expect(page).toHaveURL(/sort=price_asc/);
-    const prices = await page.locator("article:visible").evaluateAll((els) =>
-      els.map((el) => Number((el.querySelector("span.font-heading")?.textContent ?? "").replace(/\D/g, ""))),
-    );
+    const prices = await page
+      .locator("article:visible")
+      .evaluateAll((els) =>
+        els.map((el) => Number((el.querySelector("span.font-heading")?.textContent ?? "").replace(/\D/g, ""))),
+      );
     expect([...prices].sort((a, b) => a - b)).toEqual(prices);
   });
 

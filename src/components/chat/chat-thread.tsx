@@ -25,7 +25,15 @@ function dayKey(iso: string) {
   return new Date(iso).toLocaleDateString("en-CA", { timeZone: "Asia/Tashkent" });
 }
 
-export function ChatThread({ conversation, userId, initialMessages }: { conversation: ConversationSummary; userId: string; initialMessages: ChatMessage[] }) {
+export function ChatThread({
+  conversation,
+  userId,
+  initialMessages,
+}: {
+  conversation: ConversationSummary;
+  userId: string;
+  initialMessages: ChatMessage[];
+}) {
   const t = useTranslations("chat");
   const locale = useLocale();
   const errorMessage = useErrorMessage();
@@ -35,7 +43,10 @@ export function ChatThread({ conversation, userId, initialMessages }: { conversa
   const [sending, startSending] = useTransition();
   const bottomRef = useRef<HTMLDivElement>(null);
   const messagesRef = useRef(messages);
-  messagesRef.current = messages;
+  useEffect(() => {
+    messagesRef.current = messages;
+  }, [messages]);
+  const [now] = useState(() => Date.now());
 
   // Mark as read on open and whenever new incoming messages arrive.
   const lastIncoming = [...messages].reverse().find((m) => m.senderId !== userId)?.id;
@@ -57,7 +68,10 @@ export function ChatThread({ conversation, userId, initialMessages }: { conversa
           setMessages((list) =>
             list.some((m) => m.id === row.id)
               ? list
-              : [...list.filter((m) => !(m.pending && m.body === row.body && row.sender_id === userId)), { id: row.id, senderId: row.sender_id, body: row.body, createdAt: row.created_at }],
+              : [
+                  ...list.filter((m) => !(m.pending && m.body === row.body && row.sender_id === userId)),
+                  { id: row.id, senderId: row.sender_id, body: row.body, createdAt: row.created_at },
+                ],
           );
         },
       )
@@ -69,7 +83,9 @@ export function ChatThread({ conversation, userId, initialMessages }: { conversa
           if (!res.ok || res.data.length === 0) return;
           setMessages((list) => {
             const known = new Set(list.map((m) => m.id));
-            return [...list, ...res.data.filter((m) => !known.has(m.id))].sort((a, b) => a.createdAt.localeCompare(b.createdAt));
+            return [...list, ...res.data.filter((m) => !known.has(m.id))].sort((a, b) =>
+              a.createdAt.localeCompare(b.createdAt),
+            );
           });
         });
       });
@@ -87,7 +103,10 @@ export function ChatThread({ conversation, userId, initialMessages }: { conversa
     const body = text.trim();
     if (!body) return;
     const tempId = `temp-${crypto.randomUUID()}`;
-    setMessages((list) => [...list, { id: tempId, senderId: userId, body, createdAt: new Date().toISOString(), pending: true }]);
+    setMessages((list) => [
+      ...list,
+      { id: tempId, senderId: userId, body, createdAt: new Date().toISOString(), pending: true },
+    ]);
     setText("");
     startSending(async () => {
       const res = await sendMessageAction({ conversationId: conversation.id, body });
@@ -115,8 +134,8 @@ export function ChatThread({ conversation, userId, initialMessages }: { conversa
     return out;
   }, [messages]);
 
-  const today = dayKey(new Date().toISOString());
-  const yesterday = dayKey(new Date(Date.now() - 86_400_000).toISOString());
+  const today = dayKey(new Date(now).toISOString());
+  const yesterday = dayKey(new Date(now - 86_400_000).toISOString());
   const dayLabel = (d: string) => (d === today ? t("today") : d === yesterday ? t("yesterday") : formatDate(d, locale));
 
   return (
@@ -134,9 +153,14 @@ export function ChatThread({ conversation, userId, initialMessages }: { conversa
         <div className="min-w-0 flex-1">
           <p className="truncate font-semibold">{conversation.other.name ?? "AutoSavdo"}</p>
           {conversation.vehicle ? (
-            <Link href={`/avtomobillar/${conversation.vehicle.slug}`} className="block truncate text-xs text-primary hover:underline">
+            <Link
+              href={`/avtomobillar/${conversation.vehicle.slug}`}
+              className="block truncate text-xs text-primary hover:underline"
+            >
               {conversation.vehicle.title}
-              {conversation.vehicle.price ? ` · ${formatPrice(conversation.vehicle.price, conversation.vehicle.currency as "USD", locale)}` : ""}
+              {conversation.vehicle.price
+                ? ` · ${formatPrice(conversation.vehicle.price, conversation.vehicle.currency as "USD", locale)}`
+                : ""}
             </Link>
           ) : (
             <p className="text-xs text-muted-foreground">{t("listingRemoved")}</p>
@@ -169,7 +193,7 @@ export function ChatThread({ conversation, userId, initialMessages }: { conversa
                       m.pending && "opacity-70",
                     )}
                   >
-                    <p className="whitespace-pre-wrap break-words">{m.body}</p>
+                    <p className="break-words whitespace-pre-wrap">{m.body}</p>
                     <p className={cn("mt-1 text-right text-[10px]", mine ? "text-white/70" : "text-muted-foreground")}>
                       {new Date(m.createdAt).toLocaleTimeString(locale === "en" ? "en-GB" : "ru-RU", {
                         hour: "2-digit",

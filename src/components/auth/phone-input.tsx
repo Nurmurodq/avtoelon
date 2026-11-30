@@ -17,7 +17,9 @@ export const PhoneInput = forwardRef<
 >(function PhoneInput({ value, onValueChange, className, ...props }, ref) {
   return (
     <div className="relative">
-      <span className="pointer-events-none absolute top-1/2 left-3 -translate-y-1/2 text-sm font-medium text-muted-foreground">+998</span>
+      <span className="pointer-events-none absolute top-1/2 left-3 -translate-y-1/2 text-sm font-medium text-muted-foreground">
+        +998
+      </span>
       <Input
         ref={ref}
         type="tel"

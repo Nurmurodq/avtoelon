@@ -207,9 +207,7 @@ export const vehicles = pgTable(
   "vehicles",
   {
     id: uuid("id").primaryKey().defaultRandom(),
-    number: bigint("number", { mode: "number" })
-      .notNull()
-      .generatedAlwaysAsIdentity({ startWith: 100001 }),
+    number: bigint("number", { mode: "number" }).notNull().generatedAlwaysAsIdentity({ startWith: 100001 }),
     ownerId: uuid("owner_id")
       .notNull()
       .references(() => profiles.id, { onDelete: "cascade" }),
@@ -242,7 +240,10 @@ export const vehicles = pgTable(
     vin: text("vin"),
     customsCleared: boolean("customs_cleared").notNull().default(true),
     description: text("description"),
-    features: text("features").array().notNull().default(sql`'{}'::text[]`),
+    features: text("features")
+      .array()
+      .notNull()
+      .default(sql`'{}'::text[]`),
     regionCode: text("region_code").references(() => regions.code),
     city: text("city"),
     contactPhone: text("contact_phone"),
@@ -270,21 +271,37 @@ export const vehicles = pgTable(
   (t) => [
     uniqueIndex("vehicles_number_key").on(t.number),
     index("vehicles_owner_idx").on(t.ownerId, t.status),
-    index("vehicles_dealership_idx").on(t.dealershipId).where(sql`${t.dealershipId} is not null`),
+    index("vehicles_dealership_idx")
+      .on(t.dealershipId)
+      .where(sql`${t.dealershipId} is not null`),
     index("vehicles_active_published_idx")
       .on(t.publishedAt.desc())
       .where(sql`${t.status} = 'active' and ${t.deletedAt} is null`),
     index("vehicles_active_brand_model_idx")
       .on(t.brandId, t.modelId)
       .where(sql`${t.status} = 'active' and ${t.deletedAt} is null`),
-    index("vehicles_active_price_idx").on(t.priceUsd).where(sql`${t.status} = 'active'`),
-    index("vehicles_active_year_idx").on(t.year).where(sql`${t.status} = 'active'`),
-    index("vehicles_active_mileage_idx").on(t.mileageKm).where(sql`${t.status} = 'active'`),
-    index("vehicles_active_region_idx").on(t.regionCode).where(sql`${t.status} = 'active'`),
-    index("vehicles_featured_idx").on(t.featuredUntil).where(sql`${t.featuredUntil} is not null`),
-    index("vehicles_top_idx").on(t.topUntil).where(sql`${t.topUntil} is not null`),
+    index("vehicles_active_price_idx")
+      .on(t.priceUsd)
+      .where(sql`${t.status} = 'active'`),
+    index("vehicles_active_year_idx")
+      .on(t.year)
+      .where(sql`${t.status} = 'active'`),
+    index("vehicles_active_mileage_idx")
+      .on(t.mileageKm)
+      .where(sql`${t.status} = 'active'`),
+    index("vehicles_active_region_idx")
+      .on(t.regionCode)
+      .where(sql`${t.status} = 'active'`),
+    index("vehicles_featured_idx")
+      .on(t.featuredUntil)
+      .where(sql`${t.featuredUntil} is not null`),
+    index("vehicles_top_idx")
+      .on(t.topUntil)
+      .where(sql`${t.topUntil} is not null`),
     index("vehicles_status_submitted_idx").on(t.status, t.submittedAt),
-    index("vehicles_vin_idx").on(t.vin).where(sql`${t.vin} is not null`),
+    index("vehicles_vin_idx")
+      .on(t.vin)
+      .where(sql`${t.vin} is not null`),
     index("vehicles_fingerprint_idx").on(t.fingerprint),
     index("vehicles_search_idx").using("gin", t.searchVector),
     check(
@@ -428,7 +445,9 @@ export const notifications = pgTable(
   },
   (t) => [
     index("notifications_user_idx").on(t.userId, t.createdAt.desc()),
-    index("notifications_unread_idx").on(t.userId).where(sql`${t.readAt} is null`),
+    index("notifications_unread_idx")
+      .on(t.userId)
+      .where(sql`${t.readAt} is null`),
   ],
 );
 
@@ -488,7 +507,11 @@ export const moderationFlags = pgTable(
     resolved: boolean("resolved").notNull().default(false),
     createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
   },
-  (t) => [index("moderation_flags_vehicle_idx").on(t.vehicleId).where(sql`${t.resolved} = false`)],
+  (t) => [
+    index("moderation_flags_vehicle_idx")
+      .on(t.vehicleId)
+      .where(sql`${t.resolved} = false`),
+  ],
 );
 
 /* -------------------------------------------------------------------------- */
@@ -522,9 +545,7 @@ export const payments = pgTable(
   "payments",
   {
     id: uuid("id").primaryKey().defaultRandom(),
-    number: bigint("number", { mode: "number" })
-      .notNull()
-      .generatedAlwaysAsIdentity({ startWith: 500001 }),
+    number: bigint("number", { mode: "number" }).notNull().generatedAlwaysAsIdentity({ startWith: 500001 }),
     userId: uuid("user_id")
       .notNull()
       .references(() => profiles.id, { onDelete: "cascade" }),
@@ -575,7 +596,9 @@ export const vehiclePromotions = pgTable(
   (t) => [
     index("vehicle_promotions_vehicle_idx").on(t.vehicleId, t.endsAt.desc()),
     index("vehicle_promotions_active_idx").on(t.endsAt),
-    uniqueIndex("vehicle_promotions_payment_key").on(t.paymentId).where(sql`${t.paymentId} is not null`),
+    uniqueIndex("vehicle_promotions_payment_key")
+      .on(t.paymentId)
+      .where(sql`${t.paymentId} is not null`),
   ],
 );
 

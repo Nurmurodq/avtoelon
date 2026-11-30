@@ -21,14 +21,33 @@ export function BarChart({
   return (
     <figure className="w-full">
       <div className="flex gap-3">
-        <div className="flex flex-col justify-between py-1 text-right text-[10px] text-muted-foreground" style={{ height }}>
+        <div
+          className="flex flex-col justify-between py-1 text-right text-[10px] text-muted-foreground"
+          style={{ height }}
+        >
           {ticks.map((t, i) => (
             <span key={i}>{groupDigits(t)}</span>
           ))}
         </div>
-        <svg viewBox={`0 0 100 ${height}`} preserveAspectRatio="none" className="w-full overflow-visible" style={{ height }} role="img" aria-label={label}>
+        <svg
+          viewBox={`0 0 100 ${height}`}
+          preserveAspectRatio="none"
+          className="w-full overflow-visible"
+          style={{ height }}
+          role="img"
+          aria-label={label}
+        >
           {[0, 0.5, 1].map((f) => (
-            <line key={f} x1="0" x2="100" y1={height * f} y2={height * f} stroke="var(--border)" strokeWidth="0.5" vectorEffect="non-scaling-stroke" />
+            <line
+              key={f}
+              x1="0"
+              x2="100"
+              y1={height * f}
+              y2={height * f}
+              stroke="var(--border)"
+              strokeWidth="0.5"
+              vectorEffect="non-scaling-stroke"
+            />
           ))}
           {data.map((d, i) => {
             const h = (d.value / max) * (height - 4);

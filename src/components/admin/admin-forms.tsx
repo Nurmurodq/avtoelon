@@ -75,7 +75,12 @@ export function PlanEditor({ plan, trigger }: { plan?: PlanFormValues; trigger: 
         <div className="grid gap-4 sm:grid-cols-2">
           <div className="space-y-2">
             <Label htmlFor="plan-code">{t("planCode")}</Label>
-            <Input id="plan-code" value={values.code} onChange={(e) => set("code", e.target.value.toLowerCase())} disabled={Boolean(plan)} />
+            <Input
+              id="plan-code"
+              value={values.code}
+              onChange={(e) => set("code", e.target.value.toLowerCase())}
+              disabled={Boolean(plan)}
+            />
           </div>
           <div className="space-y-2">
             <Label>{t("planType")}</Label>
@@ -94,19 +99,38 @@ export function PlanEditor({ plan, trigger }: { plan?: PlanFormValues; trigger: 
           </div>
           <div className="space-y-2">
             <Label htmlFor="plan-days">{t("planDuration")}</Label>
-            <Input id="plan-days" inputMode="numeric" value={values.durationDays} onChange={(e) => set("durationDays", Number(e.target.value.replace(/\D/g, "")) || 0)} />
+            <Input
+              id="plan-days"
+              inputMode="numeric"
+              value={values.durationDays}
+              onChange={(e) => set("durationDays", Number(e.target.value.replace(/\D/g, "")) || 0)}
+            />
           </div>
           <div className="space-y-2">
             <Label htmlFor="plan-price">{t("planPrice")}</Label>
-            <Input id="plan-price" inputMode="numeric" value={values.priceUzs} onChange={(e) => set("priceUzs", Number(e.target.value.replace(/\D/g, "")) || 0)} />
+            <Input
+              id="plan-price"
+              inputMode="numeric"
+              value={values.priceUzs}
+              onChange={(e) => set("priceUzs", Number(e.target.value.replace(/\D/g, "")) || 0)}
+            />
           </div>
           {(["uz", "ru", "en"] as const).map((l) => (
             <div key={l} className="space-y-2 sm:col-span-2">
               <Label>
                 {t("planName")} / {t("planDescription")} ({l.toUpperCase()})
               </Label>
-              <Input value={values.name[l]} onChange={(e) => set("name", { ...values.name, [l]: e.target.value })} placeholder={t("planName")} />
-              <Textarea rows={2} value={values.description[l]} onChange={(e) => set("description", { ...values.description, [l]: e.target.value })} placeholder={t("planDescription")} />
+              <Input
+                value={values.name[l]}
+                onChange={(e) => set("name", { ...values.name, [l]: e.target.value })}
+                placeholder={t("planName")}
+              />
+              <Textarea
+                rows={2}
+                value={values.description[l]}
+                onChange={(e) => set("description", { ...values.description, [l]: e.target.value })}
+                placeholder={t("planDescription")}
+              />
             </div>
           ))}
           <label className="flex items-center justify-between gap-3 rounded-xl border p-3 sm:col-span-2">
@@ -135,10 +159,18 @@ export function SettingsForm({ settings }: { settings: PlatformSettings }) {
   const [values, setValues] = useState({ ...settings, bannedWords: settings.bannedWords.join(", ") });
   const [pending, startTransition] = useTransition();
 
-  const numberField = (key: "usdUzsRate" | "listingExpiryDays" | "maxActiveListingsUser" | "maxActiveListingsDealer" | "maxImagesPerListing") => (
+  const numberField = (
+    key:
+      "usdUzsRate" | "listingExpiryDays" | "maxActiveListingsUser" | "maxActiveListingsDealer" | "maxImagesPerListing",
+  ) => (
     <div className="space-y-2">
       <Label htmlFor={key}>{t(`settings.${key}`)}</Label>
-      <Input id={key} inputMode="numeric" value={values[key]} onChange={(e) => setValues((v) => ({ ...v, [key]: Number(e.target.value.replace(/[^\d.]/g, "")) || 0 }))} />
+      <Input
+        id={key}
+        inputMode="numeric"
+        value={values[key]}
+        onChange={(e) => setValues((v) => ({ ...v, [key]: Number(e.target.value.replace(/[^\d.]/g, "")) || 0 }))}
+      />
     </div>
   );
   const textField = (key: "supportPhone" | "supportEmail" | "maintenanceBanner") => (
@@ -175,11 +207,19 @@ export function SettingsForm({ settings }: { settings: PlatformSettings }) {
         {textField("maintenanceBanner")}
         <div className="space-y-2 sm:col-span-2">
           <Label htmlFor="bannedWords">{t("settings.bannedWords")}</Label>
-          <Textarea id="bannedWords" rows={3} value={values.bannedWords} onChange={(e) => setValues((v) => ({ ...v, bannedWords: e.target.value }))} />
+          <Textarea
+            id="bannedWords"
+            rows={3}
+            value={values.bannedWords}
+            onChange={(e) => setValues((v) => ({ ...v, bannedWords: e.target.value }))}
+          />
         </div>
         <label className="flex items-center justify-between gap-3 rounded-xl border p-4 sm:col-span-2">
           <span className="text-sm font-medium">{t("settings.autoApproveVerifiedDealers")}</span>
-          <Switch checked={values.autoApproveVerifiedDealers} onCheckedChange={(c) => setValues((v) => ({ ...v, autoApproveVerifiedDealers: c }))} />
+          <Switch
+            checked={values.autoApproveVerifiedDealers}
+            onCheckedChange={(c) => setValues((v) => ({ ...v, autoApproveVerifiedDealers: c }))}
+          />
         </label>
       </div>
       <Button type="submit" disabled={pending}>
@@ -196,7 +236,11 @@ export function CatalogForms({ brands }: { brands: { id: number; name: string }[
   const router = useRouter();
   const [pending, startTransition] = useTransition();
   const [brand, setBrand] = useState({ name: "", country: "" });
-  const [model, setModel] = useState<{ brandId: string; name: string; bodyType: string }>({ brandId: "", name: "", bodyType: "" });
+  const [model, setModel] = useState<{ brandId: string; name: string; bodyType: string }>({
+    brandId: "",
+    name: "",
+    bodyType: "",
+  });
 
   const done = (res: { ok: boolean; error?: { code: string } }, reset: () => void) => {
     if (!res.ok) toast.error(errorMessage(res.error ?? { code: "INTERNAL" }));
@@ -213,12 +257,26 @@ export function CatalogForms({ brands }: { brands: { id: number; name: string }[
         className="space-y-3 rounded-2xl border p-5"
         onSubmit={(e) => {
           e.preventDefault();
-          startTransition(async () => done(await addBrandAction({ name: brand.name, country: brand.country, isPopular: false }), () => setBrand({ name: "", country: "" })));
+          startTransition(async () =>
+            done(await addBrandAction({ name: brand.name, country: brand.country, isPopular: false }), () =>
+              setBrand({ name: "", country: "" }),
+            ),
+          );
         }}
       >
         <h3 className="font-semibold">{t("addBrand")}</h3>
-        <Input placeholder={t("brandName")} value={brand.name} onChange={(e) => setBrand((b) => ({ ...b, name: e.target.value }))} aria-label={t("brandName")} />
-        <Input placeholder={t("country")} value={brand.country} onChange={(e) => setBrand((b) => ({ ...b, country: e.target.value }))} aria-label={t("country")} />
+        <Input
+          placeholder={t("brandName")}
+          value={brand.name}
+          onChange={(e) => setBrand((b) => ({ ...b, name: e.target.value }))}
+          aria-label={t("brandName")}
+        />
+        <Input
+          placeholder={t("country")}
+          value={brand.country}
+          onChange={(e) => setBrand((b) => ({ ...b, country: e.target.value }))}
+          aria-label={t("country")}
+        />
         <Button type="submit" size="sm" disabled={pending || !brand.name.trim()}>
           <Plus className="size-4" />
           {t("addBrand")}
@@ -230,7 +288,11 @@ export function CatalogForms({ brands }: { brands: { id: number; name: string }[
           e.preventDefault();
           startTransition(async () =>
             done(
-              await addModelAction({ brandId: Number(model.brandId), name: model.name, bodyType: (model.bodyType || undefined) as never }),
+              await addModelAction({
+                brandId: Number(model.brandId),
+                name: model.name,
+                bodyType: (model.bodyType || undefined) as never,
+              }),
               () => setModel({ brandId: model.brandId, name: "", bodyType: "" }),
             ),
           );
@@ -249,7 +311,12 @@ export function CatalogForms({ brands }: { brands: { id: number; name: string }[
             ))}
           </SelectContent>
         </Select>
-        <Input placeholder={t("modelName")} value={model.name} onChange={(e) => setModel((m) => ({ ...m, name: e.target.value }))} aria-label={t("modelName")} />
+        <Input
+          placeholder={t("modelName")}
+          value={model.name}
+          onChange={(e) => setModel((m) => ({ ...m, name: e.target.value }))}
+          aria-label={t("modelName")}
+        />
         <Select value={model.bodyType} onValueChange={(v) => setModel((m) => ({ ...m, bodyType: v }))}>
           <SelectTrigger className="w-full" aria-label="Body">
             <SelectValue placeholder="—" />

@@ -26,12 +26,15 @@ export function NotificationList({ initial }: { initial: NotificationItem[] }) {
   const t = useTranslations("dashboard");
   const tc = useTranslations("common");
   const [items, setItems] = useState(initial);
+  const [prevInitial, setPrevInitial] = useState(initial);
+  if (prevInitial !== initial) {
+    setPrevInitial(initial);
+    setItems(initial);
+  }
   const [pending, startTransition] = useTransition();
   const invalidate = useInvalidateSession();
   const router = useRouter();
   const { user } = useSession();
-
-  useEffect(() => setItems(initial), [initial]);
 
   // Live updates: new notifications appear instantly.
   useEffect(() => {
@@ -39,8 +42,10 @@ export function NotificationList({ initial }: { initial: NotificationItem[] }) {
     const supabase = getSupabaseBrowserClient();
     const channel = supabase
       .channel(`notifications-page:${user.id}`)
-      .on("postgres_changes", { event: "INSERT", schema: "public", table: "notifications", filter: `user_id=eq.${user.id}` }, () =>
-        router.refresh(),
+      .on(
+        "postgres_changes",
+        { event: "INSERT", schema: "public", table: "notifications", filter: `user_id=eq.${user.id}` },
+        () => router.refresh(),
       )
       .subscribe();
     return () => {
@@ -94,7 +99,12 @@ export function NotificationList({ initial }: { initial: NotificationItem[] }) {
           const Icon = ICONS[n.type] ?? Bell;
           const content = (
             <>
-              <span className={cn("grid size-10 shrink-0 place-items-center rounded-xl", n.readAt ? "bg-muted text-muted-foreground" : "bg-primary/10 text-primary")}>
+              <span
+                className={cn(
+                  "grid size-10 shrink-0 place-items-center rounded-xl",
+                  n.readAt ? "bg-muted text-muted-foreground" : "bg-primary/10 text-primary",
+                )}
+              >
                 <Icon className="size-5" />
               </span>
               <span className="min-w-0 flex-1">
@@ -111,12 +121,22 @@ export function NotificationList({ initial }: { initial: NotificationItem[] }) {
                   {content}
                 </Link>
               ) : (
-                <button type="button" onClick={() => open(n)} className="flex min-w-0 flex-1 items-start gap-3 text-left">
+                <button
+                  type="button"
+                  onClick={() => open(n)}
+                  className="flex min-w-0 flex-1 items-start gap-3 text-left"
+                >
                   {content}
                 </button>
               )}
               {!n.readAt ? <span className="mt-2 size-2 rounded-full bg-primary" aria-hidden /> : null}
-              <Button variant="ghost" size="icon-sm" onClick={() => remove(n.id)} aria-label={tc("delete")} className="opacity-60 group-hover:opacity-100">
+              <Button
+                variant="ghost"
+                size="icon-sm"
+                onClick={() => remove(n.id)}
+                aria-label={tc("delete")}
+                className="opacity-60 group-hover:opacity-100"
+              >
                 <Trash2 className="size-4" />
               </Button>
             </li>

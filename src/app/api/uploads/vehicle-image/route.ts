@@ -46,7 +46,10 @@ export async function POST(request: NextRequest) {
 
     const vehicle = await getOwnedVehicle(user.id, vehicleId);
     const settings = await getSettings();
-    const [existing] = await db.select({ value: count() }).from(vehicleImages).where(eq(vehicleImages.vehicleId, vehicle.id));
+    const [existing] = await db
+      .select({ value: count() })
+      .from(vehicleImages)
+      .where(eq(vehicleImages.vehicleId, vehicle.id));
     if ((existing?.value ?? 0) >= settings.maxImagesPerListing) throw new AppError("LIMIT_REACHED");
 
     const processed = await processVehicleImage(Buffer.from(await file.arrayBuffer()));

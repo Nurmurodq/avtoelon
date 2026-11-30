@@ -15,7 +15,12 @@ import { requirePageStaff } from "@/server/page-auth";
 
 async function Plans() {
   await requirePageStaff("/admin/tariflar", "admin");
-  const [t, tc, locale, plans] = await Promise.all([getTranslations("admin"), getTranslations("common"), getLocale(), getAllPlansForAdmin()]);
+  const [t, tc, locale, plans] = await Promise.all([
+    getTranslations("admin"),
+    getTranslations("common"),
+    getLocale(),
+    getAllPlansForAdmin(),
+  ]);
   return (
     <>
       <PageHeader
@@ -58,7 +63,17 @@ async function Plans() {
                 </TableCell>
                 <TableCell>
                   <PlanEditor
-                    plan={{ id: p.id, code: p.code, type: p.type, name: p.name, description: p.description, durationDays: p.durationDays, priceUzs: p.priceUzs, isActive: p.isActive, sortOrder: p.sortOrder }}
+                    plan={{
+                      id: p.id,
+                      code: p.code,
+                      type: p.type,
+                      name: p.name,
+                      description: p.description,
+                      durationDays: p.durationDays,
+                      priceUzs: p.priceUzs,
+                      isActive: p.isActive,
+                      sortOrder: p.sortOrder,
+                    }}
                     trigger={
                       <Button size="icon-sm" variant="ghost" aria-label={tc("edit")}>
                         <Pencil className="size-4" />

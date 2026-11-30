@@ -29,7 +29,9 @@ export const markNotificationsReadAction = createAction(
 export const deleteNotificationAction = createAction(
   { auth: "user", schema: z.object({ id: z.string().uuid() }) },
   async ({ id }, { user }) => {
-    await withUser(user.id, (tx) => tx.delete(notifications).where(and(eq(notifications.id, id), eq(notifications.userId, user.id))));
+    await withUser(user.id, (tx) =>
+      tx.delete(notifications).where(and(eq(notifications.id, id), eq(notifications.userId, user.id))),
+    );
     return { ok: true };
   },
 );

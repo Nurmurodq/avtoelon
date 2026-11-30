@@ -1,0 +1,127 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+env:
+  NEXT_TELEMETRY_DISABLED: "1"
+
+jobs:
+  quality:
+    name: Lint, types, unit tests, build
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      # The build never touches the database (data sections render at request time).
+      DATABASE_URL: postgresql://build:build@127.0.0.1:1/build
+      SUPABASE_SERVICE_ROLE_KEY: build-time-placeholder-not-a-secret
+      NEXT_PUBLIC_SUPABASE_URL: http://127.0.0.1:54321
+      NEXT_PUBLIC_SUPABASE_ANON_KEY: build-time-placeholder-anon-key
+      NEXT_PUBLIC_SITE_URL: https://autosavdo.uz
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm format:check
+      - run: pnpm lint
+      - run: pnpm typecheck
+      - run: pnpm db:check
+      - run: pnpm test
+      - run: pnpm build
+      - run: pnpm build-storybook --quiet
+
+  e2e:
+    name: Database policies & end-to-end
+    runs-on: ubuntu-latest
+    needs: quality
+    timeout-minutes: 45
+    env:
+      CI: "true"
+      NEXT_PUBLIC_SITE_URL: http://localhost:3000
+      MEILISEARCH_HOST: http://localhost:7700
+      MEILISEARCH_API_KEY: ci-meilisearch-master-key-0123456789
+      UPSTASH_REDIS_REST_URL: http://localhost:8079
+      UPSTASH_REDIS_REST_TOKEN: ci-redis-token
+      CRON_SECRET: ci-cron-secret
+      IP_HASH_SALT: ci-ip-salt
+      SMS_PROVIDER: console
+      # Supabase Storage runs on 127.0.0.1 in CI; let next/image fetch from it.
+      ALLOW_LOCAL_IMAGES: "1"
+      # Exercise the production rate limits (per-account brute-force test).
+      E2E_RATE_LIMITS: "1"
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+
+      - name: Start Meilisearch and Redis
+        run: docker compose up -d meilisearch redis redis-rest
+
+      - name: Start Supabase
+        run: |
+          echo "SUPABASE_AUTH_SMS_HOOK_SECRET=v1,whsec_$(openssl rand -base64 32)" > supabase/.env
+          pnpm supabase start -x studio,imgproxy,edge-runtime,logflare,vector,supavisor
+          pnpm supabase status -o env | while IFS='=' read -r key value; do
+            value="${value%\"}"; value="${value#\"}"
+            case "$key" in
+              API_URL) echo "NEXT_PUBLIC_SUPABASE_URL=$value" >> "$GITHUB_ENV" ;;
+              ANON_KEY) echo "::add-mask::$value"; echo "NEXT_PUBLIC_SUPABASE_ANON_KEY=$value" >> "$GITHUB_ENV" ;;
+              SERVICE_ROLE_KEY) echo "::add-mask::$value"; echo "SUPABASE_SERVICE_ROLE_KEY=$value" >> "$GITHUB_ENV" ;;
+              DB_URL) echo "DATABASE_URL=$value" >> "$GITHUB_ENV" ;;
+            esac
+          done
+          grep '^SUPABASE_AUTH_SMS_HOOK_SECRET=' supabase/.env >> "$GITHUB_ENV"
+
+      - name: Seed demo data
+        run: pnpm db:seed
+
+      - name: Database policy tests (RLS, grants, guards)
+        run: pnpm test:db
+
+      - name: Build
+        run: pnpm build
+
+      - name: Start the production server and index search
+        run: |
+          nohup pnpm start --port 3000 > /tmp/next.log 2>&1 &
+          for i in $(seq 1 60); do curl -sf http://localhost:3000/robots.txt > /dev/null && break; sleep 1; done
+          pnpm search:reindex
+
+      - name: Install Playwright browsers
+        run: pnpm exec playwright install --with-deps chromium
+
+      - name: End-to-end tests
+        run: pnpm test:e2e --trace off
+        env:
+          E2E_BASE_URL: http://localhost:3000
+
+      - name: Server log
+        if: failure()
+        run: tail -200 /tmp/next.log || true
+
+      - uses: actions/upload-artifact@v4
+        if: failure()
+        with:
+          name: playwright-report
+          path: |
+            playwright-report
+            test-results
+          retention-days: 7

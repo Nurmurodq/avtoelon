@@ -16,7 +16,9 @@ export function alternatesFor(path: string, locale: string): Metadata["alternate
   return {
     canonical: localizedUrl(path, locale),
     languages: {
-      ...Object.fromEntries(routing.locales.map((l) => [l === "uz" ? "uz-UZ" : l === "ru" ? "ru-RU" : "en", localizedUrl(path, l)])),
+      ...Object.fromEntries(
+        routing.locales.map((l) => [l === "uz" ? "uz-UZ" : l === "ru" ? "ru-RU" : "en", localizedUrl(path, l)]),
+      ),
       "x-default": localizedUrl(path, routing.defaultLocale),
     },
   };

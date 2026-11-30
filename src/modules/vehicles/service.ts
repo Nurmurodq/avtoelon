@@ -105,8 +105,7 @@ export async function saveSpecs(user: SessionUser, vehicleId: string, data: Vehi
 export async function savePricing(user: SessionUser, vehicleId: string, data: VehiclePricing) {
   const existing = await getOwnedVehicle(user.id, vehicleId);
   const settings = await getSettings();
-  const dealershipId =
-    data.asDealership && user.dealership?.status === "verified" ? user.dealership.id : null;
+  const dealershipId = data.asDealership && user.dealership?.status === "verified" ? user.dealership.id : null;
 
   await withUser(user.id, (tx) =>
     tx
@@ -197,9 +196,7 @@ export async function submitVehicle(user: SessionUser, vehicleId: string) {
     .where(eq(vehicles.id, vehicle.id));
 
   // Status change goes through RLS + the workflow guard trigger.
-  await withUser(user.id, (tx) =>
-    tx.update(vehicles).set({ status: "pending" }).where(eq(vehicles.id, vehicle.id)),
-  );
+  await withUser(user.id, (tx) => tx.update(vehicles).set({ status: "pending" }).where(eq(vehicles.id, vehicle.id)));
   await saveFlags(vehicle.id, flags);
 
   if (isDealerListing && settings.autoApproveVerifiedDealers && flags.length === 0) {
@@ -228,9 +225,7 @@ export async function changeListingStatus(user: SessionUser, vehicleId: string, 
   const vehicle = await getOwnedVehicle(user.id, vehicleId);
   const target = TARGET_STATUS[command];
   try {
-    await withUser(user.id, (tx) =>
-      tx.update(vehicles).set({ status: target }).where(eq(vehicles.id, vehicle.id)),
-    );
+    await withUser(user.id, (tx) => tx.update(vehicles).set({ status: target }).where(eq(vehicles.id, vehicle.id)));
   } catch (error) {
     const code = ((error as { cause?: { code?: string } }).cause ?? (error as { code?: string }))?.code;
     if (code === "42501") throw new AppError("INVALID_STATE", undefined, { cause: error });
@@ -260,9 +255,7 @@ export async function refreshImageSummary(vehicleId: string) {
 /** Photo changes on a live listing send it back to moderation. */
 export async function requireRemoderation(user: SessionUser, vehicle: Vehicle) {
   if (vehicle.status === "active" || vehicle.status === "paused") {
-    await withUser(user.id, (tx) =>
-      tx.update(vehicles).set({ status: "pending" }).where(eq(vehicles.id, vehicle.id)),
-    );
+    await withUser(user.id, (tx) => tx.update(vehicles).set({ status: "pending" }).where(eq(vehicles.id, vehicle.id)));
   }
   if (vehicle.status !== "draft") await afterListingChange(vehicle);
 }

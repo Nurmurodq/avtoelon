@@ -160,7 +160,15 @@ export function LoginForm({ next }: { next?: string }) {
         </div>
         <div className="space-y-2">
           <Label htmlFor="fullName">{t("fullNameLabel")}</Label>
-          <Input id="fullName" value={fullName} onChange={(e) => setFullName(e.target.value)} autoComplete="name" className="h-12" autoFocus maxLength={80} />
+          <Input
+            id="fullName"
+            value={fullName}
+            onChange={(e) => setFullName(e.target.value)}
+            autoComplete="name"
+            className="h-12"
+            autoFocus
+            maxLength={80}
+          />
           {fieldError ? <p className="text-sm text-destructive">{fieldError}</p> : null}
         </div>
         <Button type="submit" size="lg" className="w-full" disabled={pending || fullName.trim().length < 2}>
@@ -194,10 +202,25 @@ export function LoginForm({ next }: { next?: string }) {
           >
             <div className="space-y-2">
               <Label htmlFor="phone">{t("phoneLabel")}</Label>
-              <PhoneInput id="phone" value={digits} onValueChange={setDigits} aria-invalid={Boolean(fieldError)} autoFocus />
+              <PhoneInput
+                id="phone"
+                value={digits}
+                onValueChange={setDigits}
+                aria-invalid={Boolean(fieldError)}
+                autoFocus
+              />
               {fieldError ? <p className="text-sm text-destructive">{fieldError}</p> : null}
             </div>
-            <input type="text" name="website" value={honeypot} onChange={(e) => setHoneypot(e.target.value)} className="hidden" tabIndex={-1} autoComplete="off" aria-hidden />
+            <input
+              type="text"
+              name="website"
+              value={honeypot}
+              onChange={(e) => setHoneypot(e.target.value)}
+              className="hidden"
+              tabIndex={-1}
+              autoComplete="off"
+              aria-hidden
+            />
             <Button type="submit" size="lg" className="w-full" disabled={pending || digits.length !== 9}>
               {t("sendCode")}
             </Button>
@@ -210,7 +233,11 @@ export function LoginForm({ next }: { next?: string }) {
               verify();
             }}
           >
-            <button type="button" onClick={() => setStep("phone")} className="inline-flex items-center gap-1 text-sm text-muted-foreground hover:text-foreground">
+            <button
+              type="button"
+              onClick={() => setStep("phone")}
+              className="inline-flex items-center gap-1 text-sm text-muted-foreground hover:text-foreground"
+            >
               <ArrowLeft className="size-4" />
               {t("changePhone")}
             </button>
@@ -237,7 +264,13 @@ export function LoginForm({ next }: { next?: string }) {
             <Button type="submit" size="lg" className="w-full" disabled={pending || code.length !== 6}>
               {t("verify")}
             </Button>
-            <Button type="button" variant="ghost" className="w-full" disabled={pending || cooldown > 0} onClick={sendCode}>
+            <Button
+              type="button"
+              variant="ghost"
+              className="w-full"
+              disabled={pending || cooldown > 0}
+              onClick={sendCode}
+            >
               {cooldown > 0 ? t("resendIn", { seconds: cooldown }) : t("resend")}
             </Button>
           </form>
@@ -249,12 +282,27 @@ export function LoginForm({ next }: { next?: string }) {
           {mode === "signup" ? (
             <div className="space-y-2">
               <Label htmlFor="signup-name">{t("fullNameLabel")}</Label>
-              <Input id="signup-name" value={fullName} onChange={(e) => setFullName(e.target.value)} autoComplete="name" className="h-12" maxLength={80} />
+              <Input
+                id="signup-name"
+                value={fullName}
+                onChange={(e) => setFullName(e.target.value)}
+                autoComplete="name"
+                className="h-12"
+                maxLength={80}
+              />
             </div>
           ) : null}
           <div className="space-y-2">
             <Label htmlFor="email">{t("emailLabel")}</Label>
-            <Input id="email" type="email" value={email} onChange={(e) => setEmail(e.target.value)} autoComplete="email" className="h-12" required />
+            <Input
+              id="email"
+              type="email"
+              value={email}
+              onChange={(e) => setEmail(e.target.value)}
+              autoComplete="email"
+              className="h-12"
+              required
+            />
           </div>
           <div className="space-y-2">
             <Label htmlFor="password">{t("passwordLabel")}</Label>
@@ -270,7 +318,16 @@ export function LoginForm({ next }: { next?: string }) {
             />
           </div>
           {fieldError ? <p className="text-sm text-destructive">{fieldError}</p> : null}
-          <input type="text" name="website" value={honeypot} onChange={(e) => setHoneypot(e.target.value)} className="hidden" tabIndex={-1} autoComplete="off" aria-hidden />
+          <input
+            type="text"
+            name="website"
+            value={honeypot}
+            onChange={(e) => setHoneypot(e.target.value)}
+            className="hidden"
+            tabIndex={-1}
+            autoComplete="off"
+            aria-hidden
+          />
           <Button type="submit" size="lg" className="w-full" disabled={pending}>
             {mode === "signin" ? t("signIn") : t("signUp")}
           </Button>

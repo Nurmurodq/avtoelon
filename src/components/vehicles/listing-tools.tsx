@@ -6,7 +6,14 @@ import { useEffect, useState, useTransition } from "react";
 import { toast } from "sonner";
 
 import { Button } from "@/components/ui/button";
-import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from "@/components/ui/dialog";
 import { Label } from "@/components/ui/label";
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 import { Textarea } from "@/components/ui/textarea";
@@ -91,7 +98,11 @@ export function ReportButton({ targetType, targetId }: { targetType: ReportTarge
             <DialogTitle>{t("title")}</DialogTitle>
             <DialogDescription>{t("subtitle")}</DialogDescription>
           </DialogHeader>
-          <RadioGroup value={reason} onValueChange={(v) => setReason(v as ReportReason)} className="grid grid-cols-2 gap-2.5">
+          <RadioGroup
+            value={reason}
+            onValueChange={(v) => setReason(v as ReportReason)}
+            className="grid grid-cols-2 gap-2.5"
+          >
             {REPORT_REASONS.map((r) => (
               <div key={r} className="flex items-center gap-2">
                 <RadioGroupItem id={`reason-${r}`} value={r} />
@@ -134,7 +145,11 @@ export function ReportButton({ targetType, targetId }: { targetType: ReportTarge
 }
 
 /** Records a unique view once per browser session and remembers the listing locally. */
-export function ViewTracker({ vehicle }: { vehicle: { id: string; slug: string; title: string; image: string | null } }) {
+export function ViewTracker({
+  vehicle,
+}: {
+  vehicle: { id: string; slug: string; title: string; image: string | null };
+}) {
   const add = useRecentlyViewed((s) => s.add);
   useEffect(() => {
     add(vehicle);

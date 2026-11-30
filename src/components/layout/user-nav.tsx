@@ -77,7 +77,13 @@ export function UserNav({ tone = "default" }: { tone?: "default" | "inverted" })
 
   return (
     <div className="flex items-center gap-1">
-      <Button asChild variant="ghost" size="icon" className={cn(iconClass, "hidden sm:inline-flex")} aria-label={t("messages")}>
+      <Button
+        asChild
+        variant="ghost"
+        size="icon"
+        className={cn(iconClass, "hidden sm:inline-flex")}
+        aria-label={t("messages")}
+      >
         <Link href="/kabinet/xabarlar">
           <MessageCircle className="size-5" />
           <CountBadge count={unreadMessages} />
@@ -107,7 +113,9 @@ export function UserNav({ tone = "default" }: { tone?: "default" | "inverted" })
         <DropdownMenuContent align="end" className="w-60">
           <DropdownMenuLabel className="flex flex-col">
             <span className="truncate font-semibold">{user.name ?? user.phone}</span>
-            {user.name && user.phone ? <span className="text-xs font-normal text-muted-foreground">{user.phone}</span> : null}
+            {user.name && user.phone ? (
+              <span className="text-xs font-normal text-muted-foreground">{user.phone}</span>
+            ) : null}
           </DropdownMenuLabel>
           <DropdownMenuSeparator />
           <DropdownMenuItem asChild>
@@ -132,7 +140,9 @@ export function UserNav({ tone = "default" }: { tone?: "default" | "inverted" })
             <Link href="/kabinet/xabarlar">
               <MessageCircle className="size-4" />
               {t("messages")}
-              {unreadMessages > 0 ? <span className="ml-auto text-xs font-semibold text-primary">{unreadMessages}</span> : null}
+              {unreadMessages > 0 ? (
+                <span className="ml-auto text-xs font-semibold text-primary">{unreadMessages}</span>
+              ) : null}
             </Link>
           </DropdownMenuItem>
           <DropdownMenuItem asChild>

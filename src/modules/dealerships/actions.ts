@@ -14,7 +14,11 @@ async function uniqueSlug(name: string, excludeId?: string) {
   const base = slugify(name) || "avtosalon";
   for (let i = 0; i < 50; i++) {
     const candidate = i === 0 ? base : `${base}-${i + 1}`;
-    const [row] = await db.select({ id: dealerships.id }).from(dealerships).where(eq(dealerships.slug, candidate)).limit(1);
+    const [row] = await db
+      .select({ id: dealerships.id })
+      .from(dealerships)
+      .where(eq(dealerships.slug, candidate))
+      .limit(1);
     if (!row || row.id === excludeId) return candidate;
   }
   return `${base}-${Date.now().toString(36)}`;

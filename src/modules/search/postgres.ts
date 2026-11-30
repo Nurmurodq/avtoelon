@@ -66,14 +66,8 @@ function orderBy(params: SearchParams): SQL[] {
       return [desc(vehicles.viewsCount), desc(vehicles.publishedAt)];
     default: {
       const tsQuery = buildPrefixTsQuery(params.q);
-      const relevance = tsQuery
-        ? [sql`ts_rank(${vehicles.searchVector}, to_tsquery('simple', ${tsQuery})) desc`]
-        : [];
-      return [
-        topFirst,
-        ...relevance,
-        sql`coalesce(${vehicles.bumpedAt}, ${vehicles.publishedAt}) desc nulls last`,
-      ];
+      const relevance = tsQuery ? [sql`ts_rank(${vehicles.searchVector}, to_tsquery('simple', ${tsQuery})) desc`] : [];
+      return [topFirst, ...relevance, sql`coalesce(${vehicles.bumpedAt}, ${vehicles.publishedAt}) desc nulls last`];
     }
   }
 }

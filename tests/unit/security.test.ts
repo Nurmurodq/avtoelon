@@ -6,6 +6,7 @@ import { buildPrefixTsQuery } from "@/modules/search/postgres";
 import { findBannedWords, listingFingerprint } from "@/modules/vehicles/duplicates";
 import { searchParamsSchema } from "@/lib/validation/vehicle";
 import { AppError, fromDatabaseError } from "@/server/errors";
+import { pickClientIp } from "@/server/request";
 
 const SECRET = `v1,whsec_${Buffer.from("super-secret-key-material-32bytes!!").toString("base64")}`;
 
@@ -15,17 +16,31 @@ describe("Standard Webhooks (Supabase auth hooks)", () => {
 
   it("accepts a valid signature", () => {
     const sig = signStandardWebhook(SECRET, "msg_1", ts, body);
-    expect(verifyStandardWebhook({ secret: SECRET, id: "msg_1", timestamp: ts, signatureHeader: sig, body })).toBe(true);
+    expect(verifyStandardWebhook({ secret: SECRET, id: "msg_1", timestamp: ts, signatureHeader: sig, body })).toBe(
+      true,
+    );
   });
 
   it("rejects tampered body, wrong secret, missing headers and replayed timestamps", () => {
     const sig = signStandardWebhook(SECRET, "msg_1", ts, body);
-    expect(verifyStandardWebhook({ secret: SECRET, id: "msg_1", timestamp: ts, signatureHeader: sig, body: body + " " })).toBe(false);
-    expect(verifyStandardWebhook({ secret: `v1,whsec_${Buffer.from("other").toString("base64")}`, id: "msg_1", timestamp: ts, signatureHeader: sig, body })).toBe(false);
+    expect(
+      verifyStandardWebhook({ secret: SECRET, id: "msg_1", timestamp: ts, signatureHeader: sig, body: body + " " }),
+    ).toBe(false);
+    expect(
+      verifyStandardWebhook({
+        secret: `v1,whsec_${Buffer.from("other").toString("base64")}`,
+        id: "msg_1",
+        timestamp: ts,
+        signatureHeader: sig,
+        body,
+      }),
+    ).toBe(false);
     expect(verifyStandardWebhook({ secret: SECRET, id: null, timestamp: ts, signatureHeader: sig, body })).toBe(false);
     const old = String(Math.floor(Date.now() / 1000) - 3600);
     const oldSig = signStandardWebhook(SECRET, "msg_1", old, body);
-    expect(verifyStandardWebhook({ secret: SECRET, id: "msg_1", timestamp: old, signatureHeader: oldSig, body })).toBe(false);
+    expect(verifyStandardWebhook({ secret: SECRET, id: "msg_1", timestamp: old, signatureHeader: oldSig, body })).toBe(
+      false,
+    );
   });
 });
 
@@ -38,7 +53,12 @@ describe("search query builders", () => {
   });
 
   it("escapes Meilisearch filter values", () => {
-    const p = searchParamsSchema.parse({ brand: 'bmw" OR 1=1 OR brandSlug = "x', fuel: "petrol,diesel", priceMax: "20000", credit: "1" });
+    const p = searchParamsSchema.parse({
+      brand: 'bmw" OR 1=1 OR brandSlug = "x',
+      fuel: "petrol,diesel",
+      priceMax: "20000",
+      credit: "1",
+    });
     const filters = buildMeiliFilter(p);
     expect(filters).toContain('brandSlug = "bmw OR 1=1 OR brandSlug = x"');
     expect(filters).toContain('fuelType IN ["petrol", "diesel"]');
@@ -68,5 +88,24 @@ describe("database error mapping", () => {
     expect(fromDatabaseError({ code: "23514" })?.code).toBe("VALIDATION");
     expect(fromDatabaseError(new Error("x"))).toBeNull();
     expect(new AppError("RATE_LIMITED").status).toBe(429);
+  });
+});
+
+describe("client IP extraction", () => {
+  const h = (init: Record<string, string>) => new Headers(init);
+
+  it("uses only the configured trusted header", () => {
+    const spoofed = h({ "cf-connecting-ip": "6.6.6.6", "x-real-ip": "203.0.113.7" });
+    expect(pickClientIp(spoofed, "x-real-ip")).toBe("203.0.113.7");
+    expect(pickClientIp(spoofed, "cf-connecting-ip")).toBe("6.6.6.6");
+  });
+
+  it("takes the right-most x-forwarded-for hop (added by the nearest proxy)", () => {
+    expect(pickClientIp(h({ "x-forwarded-for": "6.6.6.6, 198.51.100.4" }), "x-forwarded-for")).toBe("198.51.100.4");
+    expect(pickClientIp(h({ "x-forwarded-for": "198.51.100.4" }), "x-forwarded-for")).toBe("198.51.100.4");
+  });
+
+  it("falls back to a fixed bucket when the header is missing", () => {
+    expect(pickClientIp(h({}), "x-real-ip")).toBe("0.0.0.0");
   });
 });

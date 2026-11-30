@@ -19,7 +19,9 @@ type SellDraftState = {
   setVehicle: (vehicleId: string, number: number) => void;
   goTo: (step: number) => void;
   saveValues: (key: "basics" | "specs" | "pricing", values: Record<string, unknown>) => void;
-  hydrate: (state: Partial<Pick<SellDraftState, "vehicleId" | "number" | "step" | "maxStep" | "basics" | "specs" | "pricing">>) => void;
+  hydrate: (
+    state: Partial<Pick<SellDraftState, "vehicleId" | "number" | "step" | "maxStep" | "basics" | "specs" | "pricing">>,
+  ) => void;
   reset: () => void;
 };
 

@@ -787,16 +787,37 @@
   "notifications": {
     "emailCta": "Batafsil",
     "emailFooter": "Siz AutoSavdo hisobingiz sozlamalari tufayli ushbu xatni oldingiz. Bildirishnomalarni profil sozlamalarida o‘chirishingiz mumkin.",
-    "listing_approved": { "title": "E’loningiz tasdiqlandi", "body": "«{title}» e’loni saytda chop etildi va xaridorlarga ko‘rinmoqda." },
+    "listing_approved": {
+      "title": "E’loningiz tasdiqlandi",
+      "body": "«{title}» e’loni saytda chop etildi va xaridorlarga ko‘rinmoqda."
+    },
     "listing_rejected": { "title": "E’lon rad etildi", "body": "«{title}» e’loni rad etildi. Sabab: {reason}" },
-    "listing_expired": { "title": "E’lon muddati tugadi", "body": "«{title}» e’lonining muddati tugadi. Uni bir bosishda qayta joylashingiz mumkin." },
+    "listing_expired": {
+      "title": "E’lon muddati tugadi",
+      "body": "«{title}» e’lonining muddati tugadi. Uni bir bosishda qayta joylashingiz mumkin."
+    },
     "new_message": { "title": "Yangi xabar", "body": "{name}: {preview}" },
-    "payment_succeeded": { "title": "To‘lov qabul qilindi", "body": "№ {number} buyurtma bo‘yicha {amount} so‘m to‘lov muvaffaqiyatli amalga oshirildi." },
+    "payment_succeeded": {
+      "title": "To‘lov qabul qilindi",
+      "body": "№ {number} buyurtma bo‘yicha {amount} so‘m to‘lov muvaffaqiyatli amalga oshirildi."
+    },
     "promotion_started": { "title": "Reklama faollashdi", "body": "«{title}» e’loni uchun reklama boshlandi." },
-    "promotion_ended": { "title": "Reklama tugadi", "body": "«{title}» e’loni uchun reklama muddati tugadi. Uni uzaytirishingiz mumkin." },
-    "dealership_verified": { "title": "Avtosalon tasdiqlandi", "body": "«{name}» avtosaloni tasdiqlandi. Endi e’lonlaringiz «Tasdiqlangan» belgisi bilan ko‘rsatiladi." },
-    "dealership_rejected": { "title": "Avtosalon arizasi rad etildi", "body": "«{name}» arizasi rad etildi. Sabab: {reason}" },
-    "report_resolved": { "title": "Shikoyatingiz ko‘rib chiqildi", "body": "Yuborgan shikoyatingiz bo‘yicha choralar ko‘rildi. Rahmat!" },
+    "promotion_ended": {
+      "title": "Reklama tugadi",
+      "body": "«{title}» e’loni uchun reklama muddati tugadi. Uni uzaytirishingiz mumkin."
+    },
+    "dealership_verified": {
+      "title": "Avtosalon tasdiqlandi",
+      "body": "«{name}» avtosaloni tasdiqlandi. Endi e’lonlaringiz «Tasdiqlangan» belgisi bilan ko‘rsatiladi."
+    },
+    "dealership_rejected": {
+      "title": "Avtosalon arizasi rad etildi",
+      "body": "«{name}» arizasi rad etildi. Sabab: {reason}"
+    },
+    "report_resolved": {
+      "title": "Shikoyatingiz ko‘rib chiqildi",
+      "body": "Yuborgan shikoyatingiz bo‘yicha choralar ko‘rildi. Rahmat!"
+    },
     "system": { "title": "AutoSavdo", "body": "{message}" }
   },
   "seo": {

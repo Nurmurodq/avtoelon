@@ -5,7 +5,10 @@ import { MarketplaceView } from "@/components/marketplace/marketplace-view";
 import type { AppLocale } from "@/i18n/routing";
 import { alternatesFor } from "@/lib/seo";
 
-export async function generateMetadata({ params, searchParams }: PageProps<"/[locale]/avtomobillar">): Promise<Metadata> {
+export async function generateMetadata({
+  params,
+  searchParams,
+}: PageProps<"/[locale]/avtomobillar">): Promise<Metadata> {
   const { locale } = await params;
   const sp = await searchParams;
   const t = await getTranslations({ locale: locale as AppLocale, namespace: "seo" });

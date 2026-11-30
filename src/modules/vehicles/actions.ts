@@ -109,7 +109,10 @@ export const deleteDraftAction = createAction(
     const vehicle = await getOwnedVehicle(user.id, vehicleId);
     if (vehicle.status !== "draft") throw new AppError("INVALID_STATE");
     await withUser(user.id, (tx) =>
-      tx.update(vehicles).set({ status: "archived", deletedAt: sql`now()` }).where(eq(vehicles.id, vehicleId)),
+      tx
+        .update(vehicles)
+        .set({ status: "archived", deletedAt: sql`now()` })
+        .where(eq(vehicles.id, vehicleId)),
     );
     return { ok: true };
   },

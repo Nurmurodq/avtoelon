@@ -1,11 +1,4 @@
-import type {
-  BodyType,
-  DriveType,
-  FuelType,
-  PaintCondition,
-  TransmissionType,
-  VehicleCondition,
-} from "@/lib/enums";
+import type { BodyType, DriveType, FuelType, PaintCondition, TransmissionType, VehicleCondition } from "@/lib/enums";
 
 /** Option lists shared by forms, filters and the database enums. Labels live in messages/*.json. */
 export const BODY_TYPES: BodyType[] = [
@@ -25,12 +18,7 @@ export const FUEL_TYPES: FuelType[] = ["petrol", "gas", "petrol_gas", "diesel", 
 export const TRANSMISSIONS: TransmissionType[] = ["automatic", "manual", "robot", "cvt"];
 export const DRIVE_TYPES: DriveType[] = ["fwd", "rwd", "awd"];
 export const CONDITIONS: VehicleCondition[] = ["used", "new", "damaged"];
-export const PAINT_CONDITIONS: PaintCondition[] = [
-  "original",
-  "minor_touchups",
-  "partially_painted",
-  "fully_painted",
-];
+export const PAINT_CONDITIONS: PaintCondition[] = ["original", "minor_touchups", "partially_painted", "fully_painted"];
 
 export const COLORS = [
   { code: "white", hex: "#F8FAFC" },

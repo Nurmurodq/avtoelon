@@ -31,7 +31,9 @@ export function FavoriteButton({
   function setLocal(next: boolean) {
     updateSession((prev) => ({
       ...prev,
-      favoriteIds: next ? [...new Set([...prev.favoriteIds, vehicleId])] : prev.favoriteIds.filter((id) => id !== vehicleId),
+      favoriteIds: next
+        ? [...new Set([...prev.favoriteIds, vehicleId])]
+        : prev.favoriteIds.filter((id) => id !== vehicleId),
     }));
   }
 

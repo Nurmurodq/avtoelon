@@ -103,7 +103,11 @@ export function DealershipForm({
             control={control}
             name="phone"
             render={({ field }) => (
-              <PhoneInput id="dealer-phone" value={(field.value ?? "").replace(/^\+?998/, "")} onValueChange={(d) => field.onChange(d ? `+998${d}` : "")} />
+              <PhoneInput
+                id="dealer-phone"
+                value={(field.value ?? "").replace(/^\+?998/, "")}
+                onValueChange={(d) => field.onChange(d ? `+998${d}` : "")}
+              />
             )}
           />
         </FormRow>
@@ -145,10 +149,22 @@ export function DealershipForm({
         <FormRow label={t("workingHours")} htmlFor="workingHours" error={errors.workingHours?.message}>
           <Input id="workingHours" maxLength={120} placeholder="Du–Sha: 09:00–19:00" {...register("workingHours")} />
         </FormRow>
-        <FormRow label={t("description")} htmlFor="dealer-description" error={errors.description?.message} className="sm:col-span-2">
+        <FormRow
+          label={t("description")}
+          htmlFor="dealer-description"
+          error={errors.description?.message}
+          className="sm:col-span-2"
+        >
           <Textarea id="dealer-description" rows={5} maxLength={3000} {...register("description")} />
         </FormRow>
-        <input type="text" className="hidden" tabIndex={-1} autoComplete="off" aria-hidden {...register("website_hp")} />
+        <input
+          type="text"
+          className="hidden"
+          tabIndex={-1}
+          autoComplete="off"
+          aria-hidden
+          {...register("website_hp")}
+        />
       </section>
       {exists ? <p className="text-xs text-muted-foreground">{t("reverifyNote")}</p> : null}
       <Button type="submit" size="lg" disabled={pending}>

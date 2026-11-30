@@ -23,7 +23,13 @@ export async function generateMetadata({ params }: PageProps<"/[locale]/dilerlar
   };
 }
 
-async function DealerProfileView({ dealer, searchParams }: { dealer: DealerProfile; searchParams: PageProps<"/[locale]/dilerlar/[slug]">["searchParams"] }) {
+async function DealerProfileView({
+  dealer,
+  searchParams,
+}: {
+  dealer: DealerProfile;
+  searchParams: PageProps<"/[locale]/dilerlar/[slug]">["searchParams"];
+}) {
   const [t, locale] = await Promise.all([getTranslations("dealers"), getLocale()]);
 
   const jsonLd = {
@@ -34,27 +40,45 @@ async function DealerProfileView({ dealer, searchParams }: { dealer: DealerProfi
     email: dealer.email ?? undefined,
     url: dealer.website ?? undefined,
     image: dealer.logoUrl ?? undefined,
-    address: { "@type": "PostalAddress", streetAddress: dealer.address ?? undefined, addressLocality: dealer.city ?? undefined, addressCountry: "UZ" },
+    address: {
+      "@type": "PostalAddress",
+      streetAddress: dealer.address ?? undefined,
+      addressLocality: dealer.city ?? undefined,
+      addressCountry: "UZ",
+    },
   };
 
   const contacts = [
     { icon: Phone, label: t("phone"), value: formatUzPhone(dealer.phone), href: `tel:${dealer.phone}` },
     dealer.email ? { icon: Mail, label: t("email"), value: dealer.email, href: `mailto:${dealer.email}` } : null,
-    dealer.website ? { icon: Globe, label: t("website"), value: dealer.website.replace(/^https?:\/\//, ""), href: dealer.website } : null,
-    dealer.telegram ? { icon: Send, label: "Telegram", value: `@${dealer.telegram}`, href: `https://t.me/${dealer.telegram}` } : null,
+    dealer.website
+      ? { icon: Globe, label: t("website"), value: dealer.website.replace(/^https?:\/\//, ""), href: dealer.website }
+      : null,
+    dealer.telegram
+      ? { icon: Send, label: "Telegram", value: `@${dealer.telegram}`, href: `https://t.me/${dealer.telegram}` }
+      : null,
     dealer.address ? { icon: MapPin, label: t("address"), value: dealer.address, href: null } : null,
     dealer.workingHours ? { icon: Clock, label: t("workingHours"), value: dealer.workingHours, href: null } : null,
   ].filter((c): c is NonNullable<typeof c> => Boolean(c));
 
   return (
     <>
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd).replace(/</g, "\\u003c") }} />
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd).replace(/</g, "\\u003c") }}
+      />
       <section className="relative bg-ink text-white">
-        {dealer.coverUrl ? <Image src={dealer.coverUrl} alt="" fill priority sizes="100vw" className="object-cover opacity-40" /> : null}
+        {dealer.coverUrl ? (
+          <Image src={dealer.coverUrl} alt="" fill priority sizes="100vw" className="object-cover opacity-40" />
+        ) : null}
         <div className="hero-gradient absolute inset-0 opacity-80" />
         <div className="container-page relative flex flex-col gap-6 py-12 md:flex-row md:items-end">
           <span className="relative grid size-24 shrink-0 place-items-center overflow-hidden rounded-3xl border-4 border-white/10 bg-white/10 font-heading text-4xl font-extrabold">
-            {dealer.logoUrl ? <Image src={dealer.logoUrl} alt="" fill sizes="96px" className="object-cover" /> : dealer.name.slice(0, 1)}
+            {dealer.logoUrl ? (
+              <Image src={dealer.logoUrl} alt="" fill sizes="96px" className="object-cover" />
+            ) : (
+              dealer.name.slice(0, 1)
+            )}
           </span>
           <div className="min-w-0 flex-1">
             <span className="inline-flex items-center gap-1.5 rounded-full bg-primary/90 px-3 py-1 text-xs font-semibold">
@@ -63,7 +87,8 @@ async function DealerProfileView({ dealer, searchParams }: { dealer: DealerProfi
             </span>
             <h1 className="mt-3 font-heading text-3xl font-extrabold tracking-tight sm:text-4xl">{dealer.name}</h1>
             <p className="mt-2 text-white/70">
-              {[dealer.city, dealer.regionName[locale as AppLocale]].filter(Boolean).join(", ")} · {t("inventoryCount", { count: dealer.vehiclesCount })}
+              {[dealer.city, dealer.regionName[locale as AppLocale]].filter(Boolean).join(", ")} ·{" "}
+              {t("inventoryCount", { count: dealer.vehiclesCount })}
             </p>
           </div>
           <ReportButton targetType="dealership" targetId={dealer.id} />
@@ -83,7 +108,12 @@ async function DealerProfileView({ dealer, searchParams }: { dealer: DealerProfi
                 <span className="min-w-0">
                   <span className="block text-xs text-muted-foreground">{label}</span>
                   {href ? (
-                    <a href={href} target={href.startsWith("http") ? "_blank" : undefined} rel="noopener noreferrer" className="font-medium break-words hover:text-primary">
+                    <a
+                      href={href}
+                      target={href.startsWith("http") ? "_blank" : undefined}
+                      rel="noopener noreferrer"
+                      className="font-medium break-words hover:text-primary"
+                    >
                       {value}
                     </a>
                   ) : (
@@ -96,7 +126,10 @@ async function DealerProfileView({ dealer, searchParams }: { dealer: DealerProfi
         </div>
       </div>
       <div className="border-t border-border/60">
-        <MarketplaceView searchParams={searchParams.then((sp) => ({ ...sp, dealer: dealer.slug }))} basePath={`/dilerlar/${dealer.slug}`} />
+        <MarketplaceView
+          searchParams={searchParams.then((sp) => ({ ...sp, dealer: dealer.slug }))}
+          basePath={`/dilerlar/${dealer.slug}`}
+        />
       </div>
     </>
   );

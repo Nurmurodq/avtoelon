@@ -25,7 +25,13 @@ export default async function LoginPage({ searchParams }: PageProps<"/[locale]/k
   return (
     <div className="grid flex-1 lg:grid-cols-2">
       <div className="relative hidden overflow-hidden bg-ink lg:block">
-        <Image src="/images/hero-car.webp" alt="" fill sizes="50vw" className="object-cover object-[65%_center] opacity-70" />
+        <Image
+          src="/images/hero-car.webp"
+          alt=""
+          fill
+          sizes="50vw"
+          className="object-cover object-[65%_center] opacity-70"
+        />
         <div className="absolute inset-0 bg-gradient-to-t from-ink via-ink/40 to-transparent" />
         <div className="absolute inset-x-0 bottom-0 p-12 text-white">
           <ShieldCheck className="size-8 text-brand-400" />

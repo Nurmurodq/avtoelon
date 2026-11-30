@@ -15,7 +15,14 @@ export async function runMaintenance(options: { reindex?: boolean } = {}) {
     .update(vehicles)
     .set({ status: "expired" })
     .where(and(eq(vehicles.status, "active"), lt(vehicles.expiresAt, sql`now()`)))
-    .returning({ id: vehicles.id, number: vehicles.number, ownerId: vehicles.ownerId, brandId: vehicles.brandId, modelId: vehicles.modelId, year: vehicles.year });
+    .returning({
+      id: vehicles.id,
+      number: vehicles.number,
+      ownerId: vehicles.ownerId,
+      brandId: vehicles.brandId,
+      modelId: vehicles.modelId,
+      year: vehicles.year,
+    });
 
   if (expired.length) {
     const names = await db
@@ -33,7 +40,10 @@ export async function runMaintenance(options: { reindex?: boolean } = {}) {
         email: true,
       });
     }
-    await invalidateVehicleCaches(expired.map((v) => v.number), "route");
+    await invalidateVehicleCaches(
+      expired.map((v) => v.number),
+      "route",
+    );
     await syncVehiclesToSearch(expired.map((v) => v.id));
   }
 
@@ -41,20 +51,41 @@ export async function runMaintenance(options: { reindex?: boolean } = {}) {
   const ended = await db
     .update(vehiclePromotions)
     .set({ endNotifiedAt: sql`now()` })
-    .where(and(lt(vehiclePromotions.endsAt, sql`now()`), isNull(vehiclePromotions.endNotifiedAt), eq(vehiclePromotions.source, "purchase")))
+    .where(
+      and(
+        lt(vehiclePromotions.endsAt, sql`now()`),
+        isNull(vehiclePromotions.endNotifiedAt),
+        eq(vehiclePromotions.source, "purchase"),
+      ),
+    )
     .returning({ vehicleId: vehiclePromotions.vehicleId });
   if (ended.length) {
     const ids = [...new Set(ended.map((e) => e.vehicleId))];
     const rows = await db
-      .select({ id: vehicles.id, number: vehicles.number, ownerId: vehicles.ownerId, year: vehicles.year, brand: brands.name, model: models.name })
+      .select({
+        id: vehicles.id,
+        number: vehicles.number,
+        ownerId: vehicles.ownerId,
+        year: vehicles.year,
+        brand: brands.name,
+        model: models.name,
+      })
       .from(vehicles)
       .innerJoin(brands, eq(brands.id, vehicles.brandId))
       .innerJoin(models, eq(models.id, vehicles.modelId))
       .where(inArray(vehicles.id, ids));
     for (const v of rows) {
-      await notify({ userId: v.ownerId, type: "promotion_ended", params: { title: `${v.brand} ${v.model} ${v.year}` }, link: `/kabinet/elonlar/${v.id}/reklama` });
+      await notify({
+        userId: v.ownerId,
+        type: "promotion_ended",
+        params: { title: `${v.brand} ${v.model} ${v.year}` },
+        link: `/kabinet/elonlar/${v.id}/reklama`,
+      });
     }
-    await invalidateVehicleCaches(rows.map((r) => r.number), "route");
+    await invalidateVehicleCaches(
+      rows.map((r) => r.number),
+      "route",
+    );
     await syncVehiclesToSearch(ids);
   }
 
@@ -67,5 +98,10 @@ export async function runMaintenance(options: { reindex?: boolean } = {}) {
 
   const reindexed = options.reindex ? await reindexAllVehicles() : null;
 
-  return { expired: expired.length, promotionsEnded: ended.length, paymentsCancelled: cancelled.length, reindexed: reindexed?.indexed ?? null };
+  return {
+    expired: expired.length,
+    promotionsEnded: ended.length,
+    paymentsCancelled: cancelled.length,
+    reindexed: reindexed?.indexed ?? null,
+  };
 }

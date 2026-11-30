@@ -5,15 +5,33 @@ import { headers } from "next/headers";
 
 import { env } from "@/env";
 
-/** Best-effort client IP (Cloudflare → Vercel → generic proxies). */
+/**
+ * Picks the client IP from the header set by the edge in front of the app.
+ * Only that header is trusted — anything else could be supplied by the client
+ * to dodge IP-based rate limits.
+ *   - Vercel: `x-real-ip` (overwritten by the platform)
+ *   - Cloudflare: `cf-connecting-ip` (set CLIENT_IP_HEADER; lock the origin to Cloudflare)
+ *   - Generic reverse proxy: right-most `x-forwarded-for` hop (appended by the nearest proxy)
+ */
+export function pickClientIp(h: Pick<Headers, "get">, header: string): string {
+  const value = h.get(header);
+  if (!value) return "0.0.0.0";
+  if (header === "x-forwarded-for") {
+    const hops = value
+      .split(",")
+      .map((v) => v.trim())
+      .filter(Boolean);
+    return hops.at(-1) ?? "0.0.0.0";
+  }
+  return value.trim();
+}
+
+export function clientIpHeader(): string {
+  return env.CLIENT_IP_HEADER ?? (process.env.VERCEL ? "x-real-ip" : "x-forwarded-for");
+}
+
 export async function getClientIp(): Promise<string> {
-  const h = await headers();
-  return (
-    h.get("cf-connecting-ip") ??
-    h.get("x-real-ip") ??
-    h.get("x-forwarded-for")?.split(",")[0]?.trim() ??
-    "0.0.0.0"
-  );
+  return pickClientIp(await headers(), clientIpHeader());
 }
 
 export async function getUserAgent(): Promise<string | null> {

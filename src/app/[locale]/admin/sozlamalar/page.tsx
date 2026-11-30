@@ -26,7 +26,11 @@ const KEY_MAP: Record<string, keyof PlatformSettings> = {
 async function Settings() {
   await requirePageStaff("/admin/sozlamalar", "admin");
   // Read fresh values (bypassing the settings cache) for editing.
-  const [t, rows, catalog] = await Promise.all([getTranslations("admin"), db.select().from(platformSettings), getCatalog()]);
+  const [t, rows, catalog] = await Promise.all([
+    getTranslations("admin"),
+    db.select().from(platformSettings),
+    getCatalog(),
+  ]);
   const settings: PlatformSettings = { ...DEFAULT_SETTINGS };
   for (const r of rows) {
     const k = KEY_MAP[r.key];

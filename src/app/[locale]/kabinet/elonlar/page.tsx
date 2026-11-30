@@ -93,8 +93,15 @@ async function Listings({ searchParams }: { searchParams: PageProps<"/[locale]/k
             <li key={v.id} className="rounded-2xl border border-border/70 bg-card p-4 shadow-card">
               <div className="flex flex-col gap-4 sm:flex-row">
                 <div className="relative aspect-[4/3] w-full shrink-0 overflow-hidden rounded-xl bg-muted sm:w-44">
-                  {v.coverImageUrl ? <Image src={v.coverImageUrl} alt="" fill sizes="176px" className="object-cover" /> : null}
-                  <PromoBadges isFeatured={v.isFeatured} isTop={v.isTop} isUrgent={v.isUrgent} className="absolute top-2 left-2" />
+                  {v.coverImageUrl ? (
+                    <Image src={v.coverImageUrl} alt="" fill sizes="176px" className="object-cover" />
+                  ) : null}
+                  <PromoBadges
+                    isFeatured={v.isFeatured}
+                    isTop={v.isTop}
+                    isUrgent={v.isUrgent}
+                    className="absolute top-2 left-2"
+                  />
                 </div>
                 <div className="flex min-w-0 flex-1 flex-col gap-2">
                   <div className="flex flex-wrap items-start justify-between gap-2">
@@ -107,7 +114,8 @@ async function Listings({ searchParams }: { searchParams: PageProps<"/[locale]/k
                         {v.brandName} {v.modelName} <span className="text-muted-foreground">{v.year}</span>
                       </h2>
                       <p className="text-sm text-muted-foreground">
-                        {v.price ? formatPrice(v.price, v.currency, locale) : "—"} · {formatMileage(v.mileageKm, locale)}
+                        {v.price ? formatPrice(v.price, v.currency, locale) : "—"} ·{" "}
+                        {formatMileage(v.mileageKm, locale)}
                       </p>
                     </div>
                     <ListingActions id={v.id} slug={v.slug} status={v.status} />
@@ -131,7 +139,9 @@ async function Listings({ searchParams }: { searchParams: PageProps<"/[locale]/k
                       <Heart className="size-3.5" />
                       {groupDigits(v.favoritesCount)}
                     </span>
-                    {v.status === "active" && v.expiresAt ? <span>{t("expiresAt", { date: formatDate(v.expiresAt, locale) })}</span> : null}
+                    {v.status === "active" && v.expiresAt ? (
+                      <span>{t("expiresAt", { date: formatDate(v.expiresAt, locale) })}</span>
+                    ) : null}
                   </div>
                 </div>
               </div>

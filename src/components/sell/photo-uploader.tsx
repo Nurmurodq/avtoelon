@@ -3,7 +3,7 @@
 import { ChevronLeft, ChevronRight, GripVertical, ImagePlus, Loader2, ShieldCheck, Trash2 } from "lucide-react";
 import { useTranslations } from "next-intl";
 import Image from "next/image";
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { toast } from "sonner";
 
 import { Progress } from "@/components/ui/progress";
@@ -72,7 +72,9 @@ export function PhotoUploader({
   const [dragOver, setDragOver] = useState(false);
   const [dragIndex, setDragIndex] = useState<number | null>(null);
   const imagesRef = useRef(images);
-  imagesRef.current = images;
+  useEffect(() => {
+    imagesRef.current = images;
+  }, [images]);
 
   async function handleFiles(fileList: FileList | File[]) {
     const remaining = maxImages - imagesRef.current.length - pending.length;
@@ -92,8 +94,10 @@ export function PhotoUploader({
         );
         setPending((p) => p.filter((x) => x.key !== item.key));
         URL.revokeObjectURL(item.preview);
-        if (res.ok) onImagesChange([...imagesRef.current, res.data]);
-        else toast.error(errorMessage(res.error));
+        if (res.ok) {
+          imagesRef.current = [...imagesRef.current, res.data];
+          onImagesChange(imagesRef.current);
+        } else toast.error(errorMessage(res.error));
       }
     };
     await Promise.all([worker(), worker(), worker()]);
@@ -202,21 +206,40 @@ export function PhotoUploader({
             >
               <Image src={img.urlSm} alt="" fill sizes="240px" className="object-cover" />
               {i === 0 ? (
-                <span className="absolute top-2 left-2 rounded-md bg-primary px-2 py-0.5 text-[11px] font-bold text-white">{t("photosCover")}</span>
+                <span className="absolute top-2 left-2 rounded-md bg-primary px-2 py-0.5 text-[11px] font-bold text-white">
+                  {t("photosCover")}
+                </span>
               ) : null}
               <span className="absolute top-2 right-2 hidden cursor-grab rounded-md bg-black/50 p-1 text-white sm:block">
                 <GripVertical className="size-4" />
               </span>
               <div className="absolute inset-x-0 bottom-0 flex justify-between gap-1 bg-gradient-to-t from-black/70 to-transparent p-2">
                 <div className="flex gap-1">
-                  <button type="button" onClick={() => move(i, i - 1)} disabled={i === 0} aria-label={t("photoMoveLeft")} className="grid size-8 place-items-center rounded-lg bg-white/90 text-ink disabled:opacity-40">
+                  <button
+                    type="button"
+                    onClick={() => move(i, i - 1)}
+                    disabled={i === 0}
+                    aria-label={t("photoMoveLeft")}
+                    className="grid size-8 place-items-center rounded-lg bg-white/90 text-ink disabled:opacity-40"
+                  >
                     <ChevronLeft className="size-4" />
                   </button>
-                  <button type="button" onClick={() => move(i, i + 1)} disabled={i === images.length - 1} aria-label={t("photoMoveRight")} className="grid size-8 place-items-center rounded-lg bg-white/90 text-ink disabled:opacity-40">
+                  <button
+                    type="button"
+                    onClick={() => move(i, i + 1)}
+                    disabled={i === images.length - 1}
+                    aria-label={t("photoMoveRight")}
+                    className="grid size-8 place-items-center rounded-lg bg-white/90 text-ink disabled:opacity-40"
+                  >
                     <ChevronRight className="size-4" />
                   </button>
                 </div>
-                <button type="button" onClick={() => void remove(img.id)} aria-label={t("photoRemove")} className="grid size-8 place-items-center rounded-lg bg-white/90 text-destructive">
+                <button
+                  type="button"
+                  onClick={() => void remove(img.id)}
+                  aria-label={t("photoRemove")}
+                  className="grid size-8 place-items-center rounded-lg bg-white/90 text-destructive"
+                >
                   <Trash2 className="size-4" />
                 </button>
               </div>

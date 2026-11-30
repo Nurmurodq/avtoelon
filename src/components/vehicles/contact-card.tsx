@@ -7,7 +7,14 @@ import { toast } from "sonner";
 
 import { track } from "@/components/analytics/analytics-provider";
 import { Button } from "@/components/ui/button";
-import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from "@/components/ui/dialog";
 import { Textarea } from "@/components/ui/textarea";
 import { useErrorMessage } from "@/hooks/use-error-message";
 import { useSession } from "@/hooks/use-session";
@@ -131,7 +138,13 @@ export function ContactActions({
               </button>
             ))}
           </div>
-          <Textarea value={message} onChange={(e) => setMessage(e.target.value)} rows={4} maxLength={2000} aria-label={tc("placeholder")} />
+          <Textarea
+            value={message}
+            onChange={(e) => setMessage(e.target.value)}
+            rows={4}
+            maxLength={2000}
+            aria-label={tc("placeholder")}
+          />
           <p className="flex items-start gap-2 text-xs text-muted-foreground">
             <ShieldAlert className="mt-0.5 size-3.5 shrink-0" />
             {tc("safety")}

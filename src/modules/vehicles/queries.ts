@@ -212,7 +212,10 @@ export async function getVehicleByNumber(number: number): Promise<VehicleDetail 
   );
 }
 
-export async function getSimilarVehicles(vehicle: Pick<VehicleDetail, "id" | "brandSlug" | "modelSlug" | "priceUsd">, limit = 8) {
+export async function getSimilarVehicles(
+  vehicle: Pick<VehicleDetail, "id" | "brandSlug" | "modelSlug" | "priceUsd">,
+  limit = 8,
+) {
   "use cache";
   cacheLife("minutes");
   cacheTag("vehicles");

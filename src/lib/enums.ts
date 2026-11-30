@@ -4,7 +4,16 @@
  */
 export const USER_ROLES = ["user", "moderator", "admin"] as const;
 export const ACCOUNT_STATUSES = ["active", "suspended", "banned"] as const;
-export const VEHICLE_STATUSES = ["draft", "pending", "active", "rejected", "paused", "sold", "expired", "archived"] as const;
+export const VEHICLE_STATUSES = [
+  "draft",
+  "pending",
+  "active",
+  "rejected",
+  "paused",
+  "sold",
+  "expired",
+  "archived",
+] as const;
 export const FUEL_TYPE_VALUES = ["petrol", "diesel", "gas", "petrol_gas", "hybrid", "electric"] as const;
 export const TRANSMISSION_VALUES = ["manual", "automatic", "robot", "cvt"] as const;
 export const BODY_TYPE_VALUES = [

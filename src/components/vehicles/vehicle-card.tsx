@@ -40,21 +40,35 @@ export function VehicleCard({
         vehicle.isFeatured && "ring-1 ring-amber-400/60",
       )}
     >
-      <div className={cn("relative overflow-hidden bg-muted", layout === "grid" ? "aspect-[4/3]" : "aspect-[4/3] sm:w-72 sm:shrink-0")}>
+      <div
+        className={cn(
+          "relative overflow-hidden bg-muted",
+          layout === "grid" ? "aspect-[4/3]" : "aspect-[4/3] sm:w-72 sm:shrink-0",
+        )}
+      >
         {vehicle.coverImageUrl ? (
           <Image
             src={vehicle.coverImageUrl}
             alt={`${title} ${vehicle.year}`}
             fill
             priority={priority}
-            sizes={layout === "grid" ? "(min-width: 1280px) 25vw, (min-width: 768px) 33vw, (min-width: 640px) 50vw, 100vw" : "(min-width: 640px) 288px, 100vw"}
+            sizes={
+              layout === "grid"
+                ? "(min-width: 1280px) 25vw, (min-width: 768px) 33vw, (min-width: 640px) 50vw, 100vw"
+                : "(min-width: 640px) 288px, 100vw"
+            }
             className="object-cover transition-transform duration-500 group-hover:scale-[1.04]"
           />
         ) : (
           <div className="grid h-full place-items-center text-sm text-muted-foreground">{t("noPhoto")}</div>
         )}
         <div className="pointer-events-none absolute inset-x-0 bottom-0 h-16 bg-gradient-to-t from-black/50 to-transparent" />
-        <PromoBadges isFeatured={vehicle.isFeatured} isTop={vehicle.isTop} isUrgent={vehicle.isUrgent} className="absolute top-3 left-3" />
+        <PromoBadges
+          isFeatured={vehicle.isFeatured}
+          isTop={vehicle.isTop}
+          isUrgent={vehicle.isUrgent}
+          className="absolute top-3 left-3"
+        />
         <FavoriteButton vehicleId={vehicle.id} className="absolute top-3 right-3 z-10" />
         {vehicle.imagesCount > 1 ? (
           <span className="absolute right-3 bottom-3 inline-flex items-center gap-1 rounded-md bg-black/60 px-1.5 py-0.5 text-[11px] font-medium text-white">
@@ -71,7 +85,7 @@ export function VehicleCard({
 
       <div className="flex flex-1 flex-col gap-3 p-4">
         <div className="min-w-0">
-          <h3 className="truncate font-heading text-base font-bold leading-tight">
+          <h3 className="truncate font-heading text-base leading-tight font-bold">
             <Link href={href} className="after:absolute after:inset-0 focus-visible:outline-none">
               {title}
               <span className="font-semibold text-muted-foreground"> · {vehicle.year}</span>

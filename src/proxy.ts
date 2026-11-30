@@ -22,15 +22,31 @@ export default async function proxy(request: NextRequest) {
   // Redirects issued by next-intl (locale normalisation) are returned as-is.
   if (response.headers.get("location")) return response;
 
-  const { response: withSession, userId } = await refreshSupabaseSession(request, response as NextResponse);
+  const { locale, path } = stripLocale(request.nextUrl.pathname);
+  const isAdminArea = path === "/admin" || path.startsWith("/admin/");
+
+  const {
+    response: withSession,
+    userId,
+    isStaff,
+  } = await refreshSupabaseSession(request, response as NextResponse, {
+    checkStaff: isAdminArea,
+  });
 
   // Optimistic gate for private areas — every page/action still authorises on the server.
-  const { locale, path } = stripLocale(request.nextUrl.pathname);
   if (!userId && PROTECTED_PREFIXES.some((p) => path === p || path.startsWith(`${p}/`))) {
     const loginPath = locale === routing.defaultLocale ? "/kirish" : `/${locale}/kirish`;
     const url = new URL(loginPath, request.url);
     url.searchParams.set("next", request.nextUrl.pathname + request.nextUrl.search);
     return NextResponse.redirect(url);
+  }
+
+  // Non-staff never reach the admin area: a genuine 404 (rendered by the localized catch-all).
+  if (isAdminArea && userId && !isStaff) {
+    // Internal rewrite: always carry the locale segment (as next-intl does for "as-needed" prefixes).
+    const notFound = NextResponse.rewrite(new URL(`/${locale}/__not-found`, request.url), { status: 404 });
+    for (const cookie of withSession.cookies.getAll()) notFound.cookies.set(cookie);
+    return notFound;
   }
 
   return withSession;

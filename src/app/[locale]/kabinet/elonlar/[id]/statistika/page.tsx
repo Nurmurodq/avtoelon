@@ -37,9 +37,21 @@ async function Stats({ params }: { params: PageProps<"/[locale]/kabinet/elonlar/
       />
       <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
         <StatCard label={t("statsViews")} value={groupDigits(sum("views"))} icon={<Eye className="size-4" />} />
-        <StatCard label={t("statsPhone")} value={groupDigits(sum("phoneReveals"))} icon={<Phone className="size-4" />} />
-        <StatCard label={t("statsFavorites")} value={groupDigits(sum("favorites"))} icon={<Heart className="size-4" />} />
-        <StatCard label={t("statsMessages")} value={groupDigits(sum("messages"))} icon={<MessageCircle className="size-4" />} />
+        <StatCard
+          label={t("statsPhone")}
+          value={groupDigits(sum("phoneReveals"))}
+          icon={<Phone className="size-4" />}
+        />
+        <StatCard
+          label={t("statsFavorites")}
+          value={groupDigits(sum("favorites"))}
+          icon={<Heart className="size-4" />}
+        />
+        <StatCard
+          label={t("statsMessages")}
+          value={groupDigits(sum("messages"))}
+          icon={<MessageCircle className="size-4" />}
+        />
       </div>
       <section className="mt-6 rounded-2xl border border-border/70 bg-card p-6 shadow-card">
         <h2 className="mb-6 font-heading text-lg font-bold">{t("statsViews")}</h2>

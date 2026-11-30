@@ -17,7 +17,11 @@ const subscribeNoop = () => () => {};
 
 /** False during SSR and hydration, true afterwards (avoids hydration mismatches). */
 export function useHydrated() {
-  return useSyncExternalStore(subscribeNoop, () => true, () => false);
+  return useSyncExternalStore(
+    subscribeNoop,
+    () => true,
+    () => false,
+  );
 }
 
 /** Current user + personal counters, shared by every client component through TanStack Query. */
@@ -25,7 +29,14 @@ export function useSession() {
   const hydrated = useHydrated();
   const query = useQuery({ queryKey: SESSION_QUERY_KEY, queryFn: fetchMe, staleTime: 60_000 });
   if (!hydrated) {
-    return { user: null, favoriteIds: [] as string[], unreadNotifications: 0, unreadMessages: 0, isLoading: true, refetch: query.refetch };
+    return {
+      user: null,
+      favoriteIds: [] as string[],
+      unreadNotifications: 0,
+      unreadMessages: 0,
+      isLoading: true,
+      refetch: query.refetch,
+    };
   }
   return {
     user: query.data?.user ?? null,

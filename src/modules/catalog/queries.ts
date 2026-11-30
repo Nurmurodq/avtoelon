@@ -6,7 +6,13 @@ import { cacheLife, cacheTag } from "next/cache";
 import { withAnon } from "@/db";
 import { brands, models, regions, vehicles } from "@/db/schema";
 
-export type CatalogModel = { id: number; slug: string; name: string; isPopular: boolean; defaultBodyType: string | null };
+export type CatalogModel = {
+  id: number;
+  slug: string;
+  name: string;
+  isPopular: boolean;
+  defaultBodyType: string | null;
+};
 export type CatalogBrand = {
   id: number;
   slug: string;
@@ -48,9 +54,7 @@ export async function getCatalog(): Promise<CatalogBrand[]> {
     ]);
     return brandRows.map((b) => ({
       ...b,
-      models: modelRows
-        .filter((m) => m.brandId === b.id)
-        .map(({ brandId: _brandId, ...m }) => m),
+      models: modelRows.filter((m) => m.brandId === b.id).map(({ brandId: _brandId, ...m }) => m),
     }));
   });
 }

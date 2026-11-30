@@ -88,7 +88,9 @@ export const vehiclePricingSchema = z.object({
   asDealership: z.boolean().default(false),
 });
 
-export const vehicleFullSchema = vehicleBasicsSchema.extend(vehicleSpecsSchema.shape).extend(vehiclePricingSchema.shape);
+export const vehicleFullSchema = vehicleBasicsSchema
+  .extend(vehicleSpecsSchema.shape)
+  .extend(vehiclePricingSchema.shape);
 
 export type VehicleBasicsInput = z.input<typeof vehicleBasicsSchema>;
 export type VehicleBasics = z.output<typeof vehicleBasicsSchema>;
@@ -144,10 +146,7 @@ export const searchParamsSchema = z.object({
   condition: csvEnum(CONDITIONS as unknown as readonly [string, ...string[]]),
   drive: csvEnum(DRIVE_TYPES as unknown as readonly [string, ...string[]]),
   color: csvEnum(COLOR_CODES as unknown as readonly [string, ...string[]]),
-  seller: z
-    .enum(["private", "dealer"])
-    .optional()
-    .catch(undefined),
+  seller: z.enum(["private", "dealer"]).optional().catch(undefined),
   dealer: singleString,
   credit: z.literal("1").optional().catch(undefined),
   exchange: z.literal("1").optional().catch(undefined),

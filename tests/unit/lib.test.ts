@@ -1,6 +1,16 @@
 import { describe, expect, it } from "vitest";
 
-import { formatCompactUzs, formatDate, formatMileage, formatPrice, formatRelative, groupDigits, maskVin, toUsd, toUzs } from "@/lib/format";
+import {
+  formatCompactUzs,
+  formatDate,
+  formatMileage,
+  formatPrice,
+  formatRelative,
+  groupDigits,
+  maskVin,
+  toUsd,
+  toUzs,
+} from "@/lib/format";
 import { formatUzPhone, isValidUzPhone, maskUzPhone, normalizeUzPhone } from "@/lib/phone";
 import { safeRedirectPath } from "@/lib/safe-redirect";
 import { parseVehicleNumber, slugify, vehiclePath, vehicleSlug } from "@/lib/slug";
@@ -79,7 +89,9 @@ describe("slug", () => {
   it("builds and parses vehicle slugs", () => {
     const slug = vehicleSlug({ brandName: "Chevrolet", modelName: "Cobalt", year: 2022, number: 100245 });
     expect(slug).toBe("chevrolet-cobalt-2022-100245");
-    expect(vehiclePath({ brandName: "Li Auto", modelName: "L7", year: 2024, number: 100001 })).toBe("/avtomobillar/li-auto-l7-2024-100001");
+    expect(vehiclePath({ brandName: "Li Auto", modelName: "L7", year: 2024, number: 100001 })).toBe(
+      "/avtomobillar/li-auto-l7-2024-100001",
+    );
     expect(parseVehicleNumber(slug)).toBe(100245);
     expect(parseVehicleNumber("bmw-3-series-2020-100777")).toBe(100777);
     expect(parseVehicleNumber("no-number-here")).toBeNull();

@@ -40,7 +40,10 @@ export async function getAdminStats() {
       })
       .from(vehicles)
       .where(sql`${vehicles.deletedAt} is null`),
-    db.select({ value: count() }).from(reports).where(inArray(reports.status, ["open", "in_review"])),
+    db
+      .select({ value: count() })
+      .from(reports)
+      .where(inArray(reports.status, ["open", "in_review"])),
     db
       .select({ value: sql<number>`coalesce(sum(${payments.amountUzs}), 0)::bigint` })
       .from(payments)
@@ -135,12 +138,20 @@ export async function getModerationQueue() {
     ...r,
     submittedAt: r.submittedAt?.toISOString() ?? null,
     ownerSince: r.ownerSince.toISOString(),
-    images: images.filter((i) => i.vehicleId === r.id).slice(0, 6).map((i) => i.urlSm),
+    images: images
+      .filter((i) => i.vehicleId === r.id)
+      .slice(0, 6)
+      .map((i) => i.urlSm),
     flags: flags.filter((f) => f.vehicleId === r.id).map((f) => ({ kind: f.kind, details: f.details })),
   }));
 }
 
-export async function getAdminListings(params: { q?: string; status?: VehicleStatus; promoted?: boolean; page: number }) {
+export async function getAdminListings(params: {
+  q?: string;
+  status?: VehicleStatus;
+  promoted?: boolean;
+  page: number;
+}) {
   const conditions: (SQL | undefined)[] = [
     params.status ? eq(vehicles.status, params.status) : sql`${vehicles.status} <> 'archived'`,
     params.promoted
@@ -149,7 +160,11 @@ export async function getAdminListings(params: { q?: string; status?: VehicleSta
     params.q
       ? /^\d{6,}$/.test(params.q)
         ? eq(vehicles.number, Number(params.q))
-        : or(ilike(brands.name, like(params.q)), ilike(models.name, like(params.q)), ilike(profiles.fullName, like(params.q)))
+        : or(
+            ilike(brands.name, like(params.q)),
+            ilike(models.name, like(params.q)),
+            ilike(profiles.fullName, like(params.q)),
+          )
       : undefined,
   ];
   const where = and(...conditions.filter(Boolean));
@@ -170,6 +185,9 @@ export async function getAdminListings(params: { q?: string; status?: VehicleSta
       urgentUntil: vehicles.urgentUntil,
       ownerName: profiles.fullName,
       createdAt: vehicles.createdAt,
+      featuredActive: sql<boolean>`coalesce(${vehicles.featuredUntil} > now(), false)`,
+      topActive: sql<boolean>`coalesce(${vehicles.topUntil} > now(), false)`,
+      urgentActive: sql<boolean>`coalesce(${vehicles.urgentUntil} > now(), false)`,
     })
     .from(vehicles)
     .innerJoin(brands, eq(brands.id, vehicles.brandId))
@@ -206,7 +224,13 @@ export async function getAdminUsers(params: { q?: string; role?: UserRole; statu
   const where = and(
     params.role ? eq(profiles.role, params.role) : undefined,
     params.status ? eq(profiles.status, params.status as "active") : undefined,
-    params.q ? or(ilike(profiles.fullName, like(params.q)), ilike(profiles.phone, like(params.q)), ilike(profiles.email, like(params.q))) : undefined,
+    params.q
+      ? or(
+          ilike(profiles.fullName, like(params.q)),
+          ilike(profiles.phone, like(params.q)),
+          ilike(profiles.email, like(params.q)),
+        )
+      : undefined,
   );
   const listingCount = sql<number>`(select count(*)::int from public.vehicles v where v.owner_id = ${profiles.id} and v.deleted_at is null)`;
   const [rows, [total]] = await Promise.all([
@@ -230,7 +254,14 @@ export async function getAdminUsers(params: { q?: string; role?: UserRole; statu
       .offset((params.page - 1) * ADMIN_PAGE_SIZE),
     db.select({ value: count() }).from(profiles).where(where),
   ]);
-  return { total: total?.value ?? 0, rows: rows.map((r) => ({ ...r, createdAt: r.createdAt.toISOString(), lastSeenAt: r.lastSeenAt?.toISOString() ?? null })) };
+  return {
+    total: total?.value ?? 0,
+    rows: rows.map((r) => ({
+      ...r,
+      createdAt: r.createdAt.toISOString(),
+      lastSeenAt: r.lastSeenAt?.toISOString() ?? null,
+    })),
+  };
 }
 
 export async function getAdminDealers(status?: DealershipStatus) {
@@ -324,11 +355,16 @@ export async function getAdminPayments(params: { status?: PaymentStatus; page: n
       .offset((params.page - 1) * ADMIN_PAGE_SIZE),
     db.select({ value: count() }).from(payments).where(where),
   ]);
-  return { total: total?.value ?? 0, rows: rows.map((r) => ({ ...r, createdAt: r.createdAt.toISOString(), paidAt: r.paidAt?.toISOString() ?? null })) };
+  return {
+    total: total?.value ?? 0,
+    rows: rows.map((r) => ({ ...r, createdAt: r.createdAt.toISOString(), paidAt: r.paidAt?.toISOString() ?? null })),
+  };
 }
 
 export async function getAuditLogs(params: { q?: string; page: number }) {
-  const where = params.q ? or(ilike(adminAuditLogs.action, like(params.q)), ilike(adminAuditLogs.entityId, like(params.q))) : undefined;
+  const where = params.q
+    ? or(ilike(adminAuditLogs.action, like(params.q)), ilike(adminAuditLogs.entityId, like(params.q)))
+    : undefined;
   const [rows, [total]] = await Promise.all([
     db
       .select({
@@ -356,6 +392,8 @@ export async function getPromotedCount() {
   const [row] = await db
     .select({ value: count() })
     .from(vehicles)
-    .where(and(eq(vehicles.status, "active"), isNotNull(vehicles.featuredUntil), sql`${vehicles.featuredUntil} > now()`));
+    .where(
+      and(eq(vehicles.status, "active"), isNotNull(vehicles.featuredUntil), sql`${vehicles.featuredUntil} > now()`),
+    );
   return row?.value ?? 0;
 }
