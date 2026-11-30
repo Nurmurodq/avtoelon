@@ -12,6 +12,7 @@ type GalleryImage = { id: string; urlLg: string; urlSm: string; width: number; h
 
 export function Gallery({ images, title }: { images: GalleryImage[]; title: string }) {
   const t = useTranslations("vehicle");
+  const tc = useTranslations("common");
   const [index, setIndex] = useState(0);
   const [open, setOpen] = useState(false);
   const count = images.length;
@@ -112,7 +113,7 @@ export function Gallery({ images, title }: { images: GalleryImage[]; title: stri
             type="button"
             onClick={() => setOpen(false)}
             className="absolute top-3 right-3 grid size-10 place-items-center rounded-full bg-white/10 text-white hover:bg-white/20"
-            aria-label="Close"
+            aria-label={tc("close")}
           >
             <X className="size-5" />
           </button>

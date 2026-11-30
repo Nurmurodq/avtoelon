@@ -24,6 +24,7 @@ const ICONS: Record<string, typeof Bell> = {
 
 export function NotificationList({ initial }: { initial: NotificationItem[] }) {
   const t = useTranslations("dashboard");
+  const tc = useTranslations("common");
   const [items, setItems] = useState(initial);
   const [pending, startTransition] = useTransition();
   const invalidate = useInvalidateSession();
@@ -115,7 +116,7 @@ export function NotificationList({ initial }: { initial: NotificationItem[] }) {
                 </button>
               )}
               {!n.readAt ? <span className="mt-2 size-2 rounded-full bg-primary" aria-hidden /> : null}
-              <Button variant="ghost" size="icon-sm" onClick={() => remove(n.id)} aria-label="Delete" className="opacity-60 group-hover:opacity-100">
+              <Button variant="ghost" size="icon-sm" onClick={() => remove(n.id)} aria-label={tc("delete")} className="opacity-60 group-hover:opacity-100">
                 <Trash2 className="size-4" />
               </Button>
             </li>

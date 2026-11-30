@@ -22,7 +22,7 @@ export function FavoriteButton({
 }) {
   const t = useTranslations("vehicle");
   const tErr = useTranslations("errors");
-  const { user, favoriteIds } = useSession();
+  const { user, favoriteIds, refetch } = useSession();
   const updateSession = useUpdateSession();
   const router = useRouter();
   const [pending, startTransition] = useTransition();
@@ -35,10 +35,12 @@ export function FavoriteButton({
     }));
   }
 
-  function toggle(event: React.MouseEvent) {
+  async function toggle(event: React.MouseEvent) {
     event.preventDefault();
     event.stopPropagation();
-    if (!user) {
+    // The session may still be loading right after navigation: resolve it before deciding.
+    const current = user ?? (await refetch()).data?.user ?? null;
+    if (!current) {
       toast.info(t("loginToFavorite"));
       router.push(`/kirish?next=${encodeURIComponent(window.location.pathname)}`);
       return;

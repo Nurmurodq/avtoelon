@@ -57,11 +57,11 @@ export function MobileFilters({
         ) : null}
       </Button>
       <Sheet open={open} onOpenChange={setOpen}>
-        <SheetContent side="bottom" className="h-[88dvh] rounded-t-3xl p-0">
+        <SheetContent side="bottom" className="flex h-[88dvh] flex-col gap-0 rounded-t-3xl p-0 data-[side=bottom]:h-[88dvh]">
           <SheetHeader className="border-b px-5 py-4">
             <SheetTitle>{t("title")}</SheetTitle>
           </SheetHeader>
-          <div className="overflow-y-auto px-5 pt-5">
+          <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-5 pt-5">
             <FilterPanel catalog={catalog} regions={regions} lockedBrand={lockedBrand} onApply={() => setOpen(false)} />
           </div>
         </SheetContent>

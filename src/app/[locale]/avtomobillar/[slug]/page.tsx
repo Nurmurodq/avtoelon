@@ -156,12 +156,7 @@ async function RelatedSections({ vehicle }: { vehicle: VehicleDetail }) {
   );
 }
 
-async function VehicleDetailView({ params }: PageProps<"/[locale]/avtomobillar/[slug]">) {
-  const { slug } = await params;
-  const vehicle = await loadVehicle(slug);
-  if (!vehicle) notFound();
-  if (vehicle.slug !== slug) permanentRedirect(`/avtomobillar/${vehicle.slug}`);
-
+async function VehicleDetailView({ vehicle }: { vehicle: VehicleDetail }) {
   const [t, tNav, tf, locale, settings] = await Promise.all([
     getTranslations("vehicle"),
     getTranslations("nav"),
@@ -416,22 +411,18 @@ async function VehicleDetailView({ params }: PageProps<"/[locale]/avtomobillar/[
   );
 }
 
-function DetailSkeleton() {
-  return (
-    <div className="container-page py-8">
-      <div className="skeleton-shimmer mb-5 h-5 w-64 rounded" />
-      <div className="grid gap-8 lg:grid-cols-[minmax(0,1fr)_380px]">
-        <div className="skeleton-shimmer aspect-[16/10] rounded-3xl" />
-        <div className="skeleton-shimmer h-96 rounded-3xl" />
-      </div>
-    </div>
-  );
-}
+/**
+ * The listing is resolved before anything streams so that removed/unpublished
+ * listings return a real HTTP 404 and renamed slugs a 308 redirect. The page has
+ * no per-user data (personalisation hydrates client-side), so every URL is
+ * rendered once and served from the cache until its `vehicle:<number>` tag changes.
+ */
+export const instant = false;
 
-export default function VehiclePage(props: PageProps<"/[locale]/avtomobillar/[slug]">) {
-  return (
-    <Suspense fallback={<DetailSkeleton />}>
-      <VehicleDetailView {...props} />
-    </Suspense>
-  );
+export default async function VehiclePage({ params }: PageProps<"/[locale]/avtomobillar/[slug]">) {
+  const { slug } = await params;
+  const vehicle = await loadVehicle(slug);
+  if (!vehicle) notFound();
+  if (vehicle.slug !== slug) permanentRedirect(`/avtomobillar/${vehicle.slug}`);
+  return <VehicleDetailView vehicle={vehicle} />;
 }

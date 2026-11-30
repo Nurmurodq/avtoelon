@@ -678,7 +678,7 @@ grant select (
   customs_cleared, description, features, region_code, city, show_phone, status, rejection_reason,
   cover_image_url, images_count, views_count, favorites_count, phone_reveals_count, featured_until,
   top_until, urgent_until, bumped_at, submitted_at, published_at, expires_at, sold_at, deleted_at,
-  created_at, updated_at
+  search_vector, created_at, updated_at
 ) on public.vehicles to anon, authenticated;
 --> statement-breakpoint
 grant insert on public.vehicles to authenticated;

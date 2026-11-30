@@ -1,7 +1,6 @@
 import type { Metadata } from "next";
 import { getTranslations } from "next-intl/server";
 import { notFound } from "next/navigation";
-import { Suspense } from "react";
 
 import { MarketplaceView } from "@/components/marketplace/marketplace-view";
 import type { AppLocale } from "@/i18n/routing";
@@ -20,17 +19,12 @@ export async function generateMetadata({ params }: PageProps<"/[locale]/avtomobi
   };
 }
 
-async function BrandMarketplace({ params, searchParams }: PageProps<"/[locale]/avtomobillar/marka/[brand]">) {
+/** Unknown brands return a real 404 (resolved before streaming). */
+export const instant = false;
+
+export default async function BrandPage({ params, searchParams }: PageProps<"/[locale]/avtomobillar/marka/[brand]">) {
   const { brand: slug } = await params;
   const brand = await getBrandBySlug(slug);
   if (!brand) notFound();
   return <MarketplaceView searchParams={searchParams} lockedBrand={brand.slug} basePath={`/avtomobillar/marka/${brand.slug}`} />;
-}
-
-export default function BrandPage(props: PageProps<"/[locale]/avtomobillar/marka/[brand]">) {
-  return (
-    <Suspense fallback={<div className="container-page py-8"><div className="skeleton-shimmer h-[600px] rounded-2xl" /></div>}>
-      <BrandMarketplace {...props} />
-    </Suspense>
-  );
 }

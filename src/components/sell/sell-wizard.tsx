@@ -119,7 +119,6 @@ export function SellWizard({
       draft.saveValues(key, data as Record<string, unknown>);
       if (!draft.vehicleId) {
         draft.setVehicle(res.data.id, res.data.number);
-        window.history.replaceState(null, "", `?id=${res.data.id}`);
         track("listing_draft_created");
       }
       next();

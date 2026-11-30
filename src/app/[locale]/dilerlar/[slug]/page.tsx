@@ -3,14 +3,13 @@ import type { Metadata } from "next";
 import { getLocale, getTranslations } from "next-intl/server";
 import Image from "next/image";
 import { notFound } from "next/navigation";
-import { Suspense } from "react";
 
 import { MarketplaceView } from "@/components/marketplace/marketplace-view";
 import { ReportButton } from "@/components/vehicles/listing-tools";
 import type { AppLocale } from "@/i18n/routing";
 import { formatUzPhone } from "@/lib/phone";
 import { alternatesFor } from "@/lib/seo";
-import { getDealerBySlug } from "@/modules/dealerships/queries";
+import { getDealerBySlug, type DealerProfile } from "@/modules/dealerships/queries";
 
 export async function generateMetadata({ params }: PageProps<"/[locale]/dilerlar/[slug]">): Promise<Metadata> {
   const { locale, slug } = await params;
@@ -24,10 +23,8 @@ export async function generateMetadata({ params }: PageProps<"/[locale]/dilerlar
   };
 }
 
-async function DealerProfileView({ params, searchParams }: PageProps<"/[locale]/dilerlar/[slug]">) {
-  const { slug } = await params;
-  const [dealer, t, locale] = await Promise.all([getDealerBySlug(slug), getTranslations("dealers"), getLocale()]);
-  if (!dealer) notFound();
+async function DealerProfileView({ dealer, searchParams }: { dealer: DealerProfile; searchParams: PageProps<"/[locale]/dilerlar/[slug]">["searchParams"] }) {
+  const [t, locale] = await Promise.all([getTranslations("dealers"), getLocale()]);
 
   const jsonLd = {
     "@context": "https://schema.org",
@@ -105,10 +102,12 @@ async function DealerProfileView({ params, searchParams }: PageProps<"/[locale]/
   );
 }
 
-export default function DealerPage(props: PageProps<"/[locale]/dilerlar/[slug]">) {
-  return (
-    <Suspense fallback={<div className="h-64 bg-ink" />}>
-      <DealerProfileView {...props} />
-    </Suspense>
-  );
+/** Resolved before streaming: unknown or unverified dealerships return a real 404. */
+export const instant = false;
+
+export default async function DealerPage({ params, searchParams }: PageProps<"/[locale]/dilerlar/[slug]">) {
+  const { slug } = await params;
+  const dealer = await getDealerBySlug(slug);
+  if (!dealer) notFound();
+  return <DealerProfileView dealer={dealer} searchParams={searchParams} />;
 }

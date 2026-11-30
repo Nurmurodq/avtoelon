@@ -1,7 +1,7 @@
 "use client";
 
 import { useSearchParams } from "next/navigation";
-import { useCallback, useEffect, useTransition } from "react";
+import { useCallback, useEffect, useMemo, useTransition } from "react";
 
 import { usePathname, useRouter } from "@/i18n/navigation";
 import { useMarketplaceUi } from "@/stores/ui-store";
@@ -10,11 +10,21 @@ import { useMarketplaceUi } from "@/stores/ui-store";
 export function useFilterNavigation() {
   const router = useRouter();
   const pathname = usePathname();
-  const searchParams = useSearchParams();
+  const urlParams = useSearchParams();
   const [pending, startTransition] = useTransition();
   const setPending = useMarketplaceUi((s) => s.setPending);
+  const optimisticQuery = useMarketplaceUi((s) => s.optimisticQuery);
+  const setOptimisticQuery = useMarketplaceUi((s) => s.setOptimisticQuery);
 
   useEffect(() => setPending(pending), [pending, setPending]);
+  // Once the URL catches up, the optimistic copy is no longer needed.
+  useEffect(() => setOptimisticQuery(null), [urlParams, setOptimisticQuery]);
+
+  // Controls reflect the user's latest choice immediately, even before the server responds.
+  const searchParams = useMemo(
+    () => (optimisticQuery !== null ? new URLSearchParams(optimisticQuery) : new URLSearchParams(urlParams.toString())),
+    [optimisticQuery, urlParams],
+  );
 
   const update = useCallback(
     (patch: Record<string, string | string[] | null | undefined>, { resetPage = true } = {}) => {
@@ -28,16 +38,18 @@ export function useFilterNavigation() {
       }
       if (resetPage) params.delete("page");
       const query = params.toString();
+      setOptimisticQuery(query);
       startTransition(() => {
         router.replace(`${pathname}${query ? `?${query}` : ""}`, { scroll: false });
       });
     },
-    [pathname, router, searchParams],
+    [pathname, router, searchParams, setOptimisticQuery],
   );
 
   const clear = useCallback(() => {
+    setOptimisticQuery("");
     startTransition(() => router.replace(pathname, { scroll: false }));
-  }, [pathname, router]);
+  }, [pathname, router, setOptimisticQuery]);
 
   return { searchParams, update, clear, pending };
 }

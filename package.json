@@ -10,8 +10,8 @@
     "typecheck": "next typegen && tsc --noEmit",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
-    "test": "vitest run --project unit",
-    "test:watch": "vitest --project unit",
+    "test": "vitest run --project unit --project components",
+    "test:watch": "vitest --project unit --project components",
     "test:db": "vitest run --project db",
     "test:e2e": "playwright test",
     "db:generate": "drizzle-kit generate",
@@ -22,7 +22,8 @@
     "supabase": "supabase",
     "storybook": "storybook dev -p 6006",
     "build-storybook": "storybook build",
-    "prepare": "husky || true"
+    "prepare": "husky || true",
+    "test:coverage": "vitest run --project unit --project components --coverage"
   },
   "dependencies": {
     "@hookform/resolvers": "^7.0.10",
@@ -71,6 +72,7 @@
     "@types/react": "^19",
     "@types/react-dom": "^19",
     "@vitejs/plugin-react": "^6.3.0",
+    "@vitest/coverage-v8": "^5.1.2",
     "drizzle-kit": "^0.31.11",
     "eslint": "^9",
     "eslint-config-next": "16.4.6",

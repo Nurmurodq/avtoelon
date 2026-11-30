@@ -9,6 +9,9 @@ type MarketplaceUi = {
   setPending: (pending: boolean) => void;
   filtersOpen: boolean;
   setFiltersOpen: (open: boolean) => void;
+  /** Query string applied optimistically while the navigation is in flight. */
+  optimisticQuery: string | null;
+  setOptimisticQuery: (query: string | null) => void;
 };
 
 export const useMarketplaceUi = create<MarketplaceUi>((set) => ({
@@ -16,6 +19,8 @@ export const useMarketplaceUi = create<MarketplaceUi>((set) => ({
   setPending: (pending) => set({ pending }),
   filtersOpen: false,
   setFiltersOpen: (filtersOpen) => set({ filtersOpen }),
+  optimisticQuery: null,
+  setOptimisticQuery: (optimisticQuery) => set({ optimisticQuery }),
 }));
 
 type RecentlyViewed = {

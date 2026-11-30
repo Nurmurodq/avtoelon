@@ -2,7 +2,7 @@
 
 import { Check, RotateCcw, Search } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useId, useMemo, useState } from "react";
 
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
@@ -31,7 +31,7 @@ function csv(value: string | null): string[] {
 }
 
 function FilterGroup({ title, children }: { title: string; children: React.ReactNode }) {
-  const id = `fg-${title.replace(/[^a-z0-9]+/gi, "-").toLowerCase()}`;
+  const id = `fg-${useId()}`;
   return (
     <div role="group" aria-labelledby={id} className="border-b border-border/70 py-5 first:pt-0 last:border-b-0">
       <p id={id} className="mb-3 text-sm font-semibold">
@@ -102,6 +102,8 @@ export function FilterPanel({
   const tv = useTranslations("vehicle");
   const locale = useLocale();
   const { searchParams, update, clear } = useFilterNavigation();
+  // Desktop sidebar and mobile sheet render this panel simultaneously → unique ids.
+  const uid = useId();
 
   const brand = lockedBrand ?? searchParams.get("brand") ?? ANY;
   const model = searchParams.get("model") ?? ANY;
@@ -122,7 +124,7 @@ export function FilterPanel({
   const checkboxList = (key: string, values: readonly string[], label: (v: string) => string) => (
     <div className="grid grid-cols-2 gap-x-3 gap-y-2.5">
       {values.map((v) => {
-        const id = `${key}-${v}`;
+        const id = `${uid}-${key}-${v}`;
         const checked = csv(searchParams.get(key)).includes(v);
         return (
           <div key={v} className="flex items-center gap-2">
@@ -332,11 +334,11 @@ export function FilterPanel({
           {(["credit", "exchange", "customs"] as const).map((key) => (
             <div key={key} className="flex items-center gap-2">
               <Checkbox
-                id={`extra-${key}`}
+                id={`${uid}-extra-${key}`}
                 checked={searchParams.get(key) === "1"}
                 onCheckedChange={(v) => update({ [key]: v ? "1" : null })}
               />
-              <Label htmlFor={`extra-${key}`} className="cursor-pointer text-sm font-normal">
+              <Label htmlFor={`${uid}-extra-${key}`} className="cursor-pointer text-sm font-normal">
                 {t(key)}
               </Label>
             </div>
