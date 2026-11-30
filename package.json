@@ -60,6 +60,7 @@
     "zustand": "^5.1.0"
   },
   "devDependencies": {
+    "@netlify/plugin-nextjs": "5.16.7",
     "@playwright/test": "1.63.0",
     "@storybook/addon-a11y": "10.6.9",
     "@storybook/nextjs-vite": "10.6.9",

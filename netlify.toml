@@ -11,3 +11,8 @@
 
 [functions]
   directory = "netlify/functions"
+
+# Next.js runtime (SSR/PPR/Server Actions → functions, proxy → middleware, next/image → Image CDN).
+# Declared explicitly so API/CLI uploads use it too (Git-connected sites install it automatically).
+[[plugins]]
+  package = "@netlify/plugin-nextjs"
