@@ -1,0 +1,145 @@
+@import "tailwindcss";
+@import "tw-animate-css";
+@import "shadcn/tailwind.css";
+
+@custom-variant dark (&:is(.dark *));
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+  --font-heading: var(--font-manrope), var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+  --font-mono: ui-monospace, SFMono-Regular, Menlo, monospace;
+  --color-ring: var(--ring);
+  --color-input: var(--input);
+  --color-border: var(--border);
+  --color-destructive: var(--destructive);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-accent: var(--accent);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-muted: var(--muted);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-secondary: var(--secondary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-primary: var(--primary);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-popover: var(--popover);
+  --color-card-foreground: var(--card-foreground);
+  --color-card: var(--card);
+  --color-ink: var(--ink);
+  --color-ink-foreground: var(--ink-foreground);
+  --color-brand-50: oklch(0.97 0.02 260);
+  --color-brand-100: oklch(0.93 0.04 260);
+  --color-brand-400: oklch(0.68 0.17 262);
+  --color-brand-500: oklch(0.6 0.21 263);
+  --color-brand-600: oklch(0.53 0.23 264);
+  --color-brand-700: oklch(0.47 0.22 265);
+  --color-success: oklch(0.6 0.15 155);
+  --color-warning: oklch(0.75 0.16 75);
+  --color-chart-1: var(--chart-1);
+  --color-chart-2: var(--chart-2);
+  --radius-sm: calc(var(--radius) * 0.6);
+  --radius-md: calc(var(--radius) * 0.8);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) * 1.4);
+  --radius-2xl: calc(var(--radius) * 1.8);
+  --radius-3xl: calc(var(--radius) * 2.2);
+  --radius-4xl: calc(var(--radius) * 2.6);
+  --shadow-card: 0 1px 2px oklch(0 0 0 / 0.04), 0 8px 24px -12px oklch(0 0 0 / 0.12);
+  --shadow-lift: 0 2px 4px oklch(0 0 0 / 0.04), 0 24px 48px -20px oklch(0.3 0.1 264 / 0.35);
+  --animate-shimmer: shimmer 2.2s linear infinite;
+  @keyframes shimmer {
+    from {
+      background-position: -200% 0;
+    }
+    to {
+      background-position: 200% 0;
+    }
+  }
+}
+
+:root {
+  --radius: 0.75rem;
+  --background: oklch(0.99 0.002 260);
+  --foreground: oklch(0.16 0.01 265);
+  --card: oklch(1 0 0);
+  --card-foreground: oklch(0.16 0.01 265);
+  --popover: oklch(1 0 0);
+  --popover-foreground: oklch(0.16 0.01 265);
+  --primary: oklch(0.53 0.23 264);
+  --primary-foreground: oklch(0.99 0 0);
+  --secondary: oklch(0.96 0.006 264);
+  --secondary-foreground: oklch(0.2 0.01 265);
+  --muted: oklch(0.965 0.004 264);
+  --muted-foreground: oklch(0.5 0.015 265);
+  --accent: oklch(0.95 0.025 262);
+  --accent-foreground: oklch(0.4 0.18 265);
+  --destructive: oklch(0.577 0.245 27.325);
+  --border: oklch(0.92 0.006 264);
+  --input: oklch(0.9 0.008 264);
+  --ring: oklch(0.6 0.2 263);
+  --ink: oklch(0.13 0.008 265);
+  --ink-foreground: oklch(0.97 0.004 264);
+  --chart-1: oklch(0.53 0.23 264);
+  --chart-2: oklch(0.75 0.12 240);
+}
+
+@layer base {
+  * {
+    @apply border-border outline-ring/50;
+  }
+  html {
+    @apply scroll-smooth font-sans antialiased;
+    -webkit-tap-highlight-color: transparent;
+  }
+  body {
+    @apply bg-background text-foreground;
+    font-feature-settings: "cv11", "ss01";
+  }
+  h1,
+  h2,
+  h3,
+  h4 {
+    @apply font-heading tracking-tight;
+  }
+  button:not(:disabled),
+  [role="button"]:not(:disabled) {
+    cursor: pointer;
+  }
+  ::selection {
+    background: oklch(0.6 0.2 263 / 0.25);
+  }
+}
+
+@layer components {
+  .container-page {
+    @apply mx-auto w-full max-w-7xl px-4 sm:px-6 lg:px-8;
+  }
+  .section-title {
+    @apply font-heading text-2xl font-extrabold tracking-tight text-balance sm:text-3xl;
+  }
+  .glass {
+    @apply border border-white/10 bg-white/[0.06] backdrop-blur-xl;
+  }
+  .skeleton-shimmer {
+    background: linear-gradient(90deg, var(--muted) 25%, oklch(0.98 0.004 264) 50%, var(--muted) 75%);
+    background-size: 200% 100%;
+    @apply animate-shimmer;
+  }
+  .hero-gradient {
+    background:
+      radial-gradient(60% 80% at 85% 10%, oklch(0.53 0.23 264 / 0.45), transparent 60%),
+      radial-gradient(40% 50% at 10% 90%, oklch(0.45 0.2 264 / 0.25), transparent 70%),
+      var(--ink);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
