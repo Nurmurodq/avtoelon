@@ -27,7 +27,7 @@ import { PhoneInput } from "./phone-input";
 
 type Step = "phone" | "code" | "name";
 
-export function LoginForm({ next }: { next?: string }) {
+export function LoginForm({ next, phoneEnabled = true }: { next?: string; phoneEnabled?: boolean }) {
   const t = useTranslations("auth");
   const errorMessage = useErrorMessage();
   const validation = useValidationMessage();
@@ -179,12 +179,14 @@ export function LoginForm({ next }: { next?: string }) {
   }
 
   return (
-    <Tabs defaultValue="phone" className="gap-6">
-      <TabsList className="grid h-11 w-full grid-cols-2">
-        <TabsTrigger value="phone" className="gap-2">
-          <Smartphone className="size-4" />
-          {t("phoneTab")}
-        </TabsTrigger>
+    <Tabs defaultValue={phoneEnabled ? "phone" : "email"} className="gap-6">
+      <TabsList className={phoneEnabled ? "grid h-11 w-full grid-cols-2" : "grid h-11 w-full grid-cols-1"}>
+        {phoneEnabled ? (
+          <TabsTrigger value="phone" className="gap-2">
+            <Smartphone className="size-4" />
+            {t("phoneTab")}
+          </TabsTrigger>
+        ) : null}
         <TabsTrigger value="email" className="gap-2">
           <Mail className="size-4" />
           {t("emailTab")}

@@ -759,6 +759,7 @@
     "INVALID_STATE": "Hozirgi holatda bu amalni bajarib bo‘lmaydi",
     "UPLOAD_FAILED": "Rasmni yuklab bo‘lmadi. Fayl formati va hajmini tekshiring",
     "PAYMENT_UNAVAILABLE": "To‘lov tizimi vaqtincha mavjud emas",
+    "SMS_UNAVAILABLE": "SMS orqali kirish hozircha mavjud emas — e-mail orqali kiring",
     "SPAM_DETECTED": "So‘rov rad etildi",
     "INTERNAL": "Kutilmagan xatolik. Birozdan so‘ng qayta urinib ko‘ring",
     "notFoundTitle": "Sahifa topilmadi",

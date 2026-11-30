@@ -6,6 +6,7 @@ import { toast } from "sonner";
 
 import { Button } from "@/components/ui/button";
 import { useErrorMessage } from "@/hooks/use-error-message";
+import { prepareImageForUpload } from "@/lib/client-image";
 
 export function ImageUploadButton({
   kind,
@@ -24,8 +25,9 @@ export function ImageUploadButton({
     setBusy(true);
     const form = new FormData();
     form.set("kind", kind);
-    form.set("file", file);
     try {
+      const blob = await prepareImageForUpload(file, 1600);
+      form.set("file", blob, file.name.replace(/\.[^.]+$/, blob === file ? "$&" : ".jpg"));
       const res = await fetch("/api/uploads/media", { method: "POST", body: form });
       const json = (await res.json()) as { ok: boolean; data?: { url: string }; error?: { code: string } };
       if (!json.ok || !json.data) toast.error(errorMessage(json.error ?? { code: "UPLOAD_FAILED" }));

@@ -1,0 +1,13 @@
+# Netlify deployment (Next.js runtime is detected and installed automatically).
+# Secrets and runtime configuration are set as Netlify environment variables (see .env.example) —
+# never in this file.
+[build]
+  command = "pnpm build"
+  publish = ".next"
+
+[build.environment]
+  NODE_VERSION = "22"
+  NEXT_TELEMETRY_DISABLED = "1"
+
+[functions]
+  directory = "netlify/functions"

@@ -15,6 +15,7 @@ export const ERROR_CODES = [
   "INVALID_STATE",
   "UPLOAD_FAILED",
   "PAYMENT_UNAVAILABLE",
+  "SMS_UNAVAILABLE",
   "SPAM_DETECTED",
   "INTERNAL",
 ] as const;
@@ -54,6 +55,7 @@ function statusFor(code: ErrorCode): number {
     case "LIMIT_REACHED":
       return 409;
     case "PAYMENT_UNAVAILABLE":
+    case "SMS_UNAVAILABLE":
       return 503;
     default:
       return 500;

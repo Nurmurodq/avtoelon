@@ -49,3 +49,7 @@ supabase/.env
 /playwright/.cache
 /storybook-static
 /.seed-cache
+
+# netlify
+.netlify
+/.seed-out

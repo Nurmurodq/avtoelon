@@ -11,13 +11,17 @@ export type Database = PostgresJsDatabase<typeof schema>;
 export type Transaction = Parameters<Parameters<Database["transaction"]>[0]>[0];
 export type DbExecutor = Database | Transaction;
 
+const isServerless = Boolean(process.env.AWS_LAMBDA_FUNCTION_NAME || process.env.VERCEL || process.env.NETLIFY);
+
 const globalForDb = globalThis as unknown as { __autosavdoSql?: ReturnType<typeof postgres> };
 
 function createClient() {
   return postgres(env.DATABASE_URL, {
     // Supabase's transaction pooler (port 6543) does not support prepared statements.
     prepare: false,
-    max: env.NODE_ENV === "production" ? 10 : 5,
+    // Serverless functions (Netlify/Vercel/Lambda) each hold their own pool: keep it small and
+    // let Supabase's pooler multiplex. A long-running server can afford more connections.
+    max: env.DATABASE_POOL_MAX ?? (isServerless ? 3 : env.NODE_ENV === "production" ? 10 : 5),
     idle_timeout: 20,
     connect_timeout: 10,
   });

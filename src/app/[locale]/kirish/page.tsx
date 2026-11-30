@@ -5,6 +5,7 @@ import Image from "next/image";
 import { Suspense } from "react";
 
 import { LoginForm } from "@/components/auth/login-form";
+import { integrations } from "@/env";
 import type { AppLocale } from "@/i18n/routing";
 
 export async function generateMetadata({ params }: PageProps<"/[locale]/kirish">): Promise<Metadata> {
@@ -16,7 +17,7 @@ export async function generateMetadata({ params }: PageProps<"/[locale]/kirish">
 async function LoginFormWithParams({ searchParams }: { searchParams: PageProps<"/[locale]/kirish">["searchParams"] }) {
   const sp = await searchParams;
   const next = typeof sp.next === "string" ? sp.next : undefined;
-  return <LoginForm next={next} />;
+  return <LoginForm next={next} phoneEnabled={integrations.phoneAuth} />;
 }
 
 export default async function LoginPage({ searchParams }: PageProps<"/[locale]/kirish">) {

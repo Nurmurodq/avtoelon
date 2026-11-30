@@ -131,11 +131,15 @@ export const updateUserStatusAction = createAction(
       .set({ status, statusReason: status === "active" ? null : (r ?? null) })
       .where(eq(profiles.id, userId));
 
-    // Revoke sessions for banned users and hide their live listings.
+    // The profile status already blocks the account (RLS + server checks). With the service-role
+    // key configured, existing sessions are revoked immediately as well.
     const supabase = getSupabaseAdmin();
-    await supabase.auth.admin
-      .updateUserById(userId, { ban_duration: status === "banned" ? "876000h" : "none" })
-      .catch(() => undefined);
+    if (supabase) {
+      await supabase.auth.admin
+        .updateUserById(userId, { ban_duration: status === "banned" ? "876000h" : "none" })
+        .catch((error: unknown) => console.warn("[admin] session revocation failed", error));
+    }
+    // Hide their live listings.
     if (status !== "active") {
       const paused = await db
         .update(vehicles)

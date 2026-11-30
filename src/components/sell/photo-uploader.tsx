@@ -8,31 +8,12 @@ import { toast } from "sonner";
 
 import { Progress } from "@/components/ui/progress";
 import { useErrorMessage } from "@/hooks/use-error-message";
+import { prepareImageForUpload } from "@/lib/client-image";
 import { cn } from "@/lib/utils";
 import { deleteImageAction, reorderImagesAction } from "@/modules/vehicles/actions";
 
 export type UploadedImage = { id: string; urlSm: string; urlLg?: string };
 type PendingUpload = { key: string; preview: string; progress: number };
-
-const MAX_EDGE = 2560;
-
-/** Downscales large photos in the browser (faster uploads on mobile networks). */
-async function prepareFile(file: File): Promise<Blob> {
-  if (file.size < 1.5 * 1024 * 1024) return file;
-  try {
-    const bitmap = await createImageBitmap(file);
-    const scale = Math.min(1, MAX_EDGE / Math.max(bitmap.width, bitmap.height));
-    const canvas = document.createElement("canvas");
-    canvas.width = Math.round(bitmap.width * scale);
-    canvas.height = Math.round(bitmap.height * scale);
-    canvas.getContext("2d")!.drawImage(bitmap, 0, 0, canvas.width, canvas.height);
-    bitmap.close();
-    const blob = await new Promise<Blob | null>((resolve) => canvas.toBlob(resolve, "image/jpeg", 0.88));
-    return blob ?? file;
-  } catch {
-    return file; // e.g. HEIC on browsers that cannot decode it — the server validates.
-  }
-}
 
 function upload(vehicleId: string, blob: Blob, name: string, onProgress: (p: number) => void) {
   return new Promise<{ ok: true; data: UploadedImage } | { ok: false; error: { code: string } }>((resolve) => {
@@ -88,7 +69,7 @@ export function PhotoUploader({
     const worker = async () => {
       while (cursor < queue.length) {
         const item = queue[cursor++]!;
-        const blob = await prepareFile(item.file);
+        const blob = await prepareImageForUpload(item.file);
         const res = await upload(vehicleId, blob, item.file.name.replace(/\.[^.]+$/, ".jpg"), (progress) =>
           setPending((p) => p.map((x) => (x.key === item.key ? { ...x, progress } : x))),
         );

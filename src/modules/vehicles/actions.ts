@@ -6,7 +6,7 @@ import { z } from "zod";
 import { db, withUser } from "@/db";
 import { vehicleImages, vehicles } from "@/db/schema";
 import { saveDraftSchema } from "@/lib/validation/vehicle";
-import { getSupabaseAdmin } from "@/lib/supabase/admin";
+import { createSupabaseServerClient } from "@/lib/supabase/server";
 import { createAction } from "@/server/action";
 import { AppError } from "@/server/errors";
 
@@ -73,10 +73,13 @@ export const deleteImageAction = createAction(
     );
     const row = deleted[0];
     if (!row) throw new AppError("NOT_FOUND");
-    // Storage path is always inside the owner's folder (enforced at upload).
-    await getSupabaseAdmin()
-      .storage.from("vehicle-images")
+    // Storage path is always inside the owner's folder (enforced at upload); storage policies
+    // let owners delete their own objects, so the user's own session is enough.
+    const supabase = await createSupabaseServerClient();
+    const { error: storageError } = await supabase.storage
+      .from("vehicle-images")
       .remove([`${row.storagePath}-lg.webp`, `${row.storagePath}-sm.webp`]);
+    if (storageError) console.warn("[images] storage cleanup failed", storageError.message);
     await refreshImageSummary(row.vehicleId);
     const vehicle = await getOwnedVehicle(user.id, row.vehicleId);
     await requireRemoderation(user, vehicle);

@@ -48,8 +48,9 @@ const nextConfig: NextConfig = {
     return [
       { source: "/:path*", headers: securityHeaders },
       {
+        // Files in /public are not content-hashed: cache for a week, revalidate in the background.
         source: "/:all*(svg|jpg|jpeg|png|webp|avif|woff2|ico)",
-        headers: [{ key: "Cache-Control", value: "public, max-age=31536000, immutable" }],
+        headers: [{ key: "Cache-Control", value: "public, max-age=604800, stale-while-revalidate=86400" }],
       },
     ];
   },

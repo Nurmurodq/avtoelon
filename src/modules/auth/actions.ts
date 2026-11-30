@@ -4,6 +4,7 @@ import { eq } from "drizzle-orm";
 import { z } from "zod";
 
 import { db } from "@/db";
+import { integrations } from "@/env";
 import { profiles } from "@/db/schema";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 import { uzPhone } from "@/lib/validation/common";
@@ -21,6 +22,7 @@ export const requestOtpAction = createAction(
     schema: z.object({ phone: uzPhone, website: z.string().optional() }),
   },
   async ({ phone }) => {
+    if (!integrations.phoneAuth) throw new AppError("SMS_UNAVAILABLE");
     const supabase = await createSupabaseServerClient();
     const { error } = await supabase.auth.signInWithOtp({ phone, options: { channel: "sms" } });
     if (error) {

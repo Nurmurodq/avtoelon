@@ -10,6 +10,7 @@ import { env } from "@/env";
  * Only that header is trusted — anything else could be supplied by the client
  * to dodge IP-based rate limits.
  *   - Vercel: `x-real-ip` (overwritten by the platform)
+ *   - Netlify: `x-nf-client-connection-ip` (set by the platform)
  *   - Cloudflare: `cf-connecting-ip` (set CLIENT_IP_HEADER; lock the origin to Cloudflare)
  *   - Generic reverse proxy: right-most `x-forwarded-for` hop (appended by the nearest proxy)
  */
@@ -27,7 +28,10 @@ export function pickClientIp(h: Pick<Headers, "get">, header: string): string {
 }
 
 export function clientIpHeader(): string {
-  return env.CLIENT_IP_HEADER ?? (process.env.VERCEL ? "x-real-ip" : "x-forwarded-for");
+  if (env.CLIENT_IP_HEADER) return env.CLIENT_IP_HEADER;
+  if (process.env.VERCEL) return "x-real-ip";
+  if (process.env.NETLIFY || process.env.NETLIFY_DEV) return "x-nf-client-connection-ip";
+  return "x-forwarded-for";
 }
 
 export async function getClientIp(): Promise<string> {

@@ -759,6 +759,7 @@
     "INVALID_STATE": "This action isn't possible in the current state",
     "UPLOAD_FAILED": "Couldn't upload the photo. Check the file format and size",
     "PAYMENT_UNAVAILABLE": "The payment system is temporarily unavailable",
+    "SMS_UNAVAILABLE": "SMS sign-in is not available right now — please use e-mail",
     "SPAM_DETECTED": "Request rejected",
     "INTERNAL": "Unexpected error. Please try again shortly",
     "notFoundTitle": "Page not found",

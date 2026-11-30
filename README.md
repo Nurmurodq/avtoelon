@@ -132,7 +132,8 @@ All demo accounts use the password `AutoSavdo2026!` (e-mail login tab).
 | Seller    | `malika@autosavdo.local`    | —                         |
 | Buyer     | `buyer@autosavdo.local`     | +998 90 765 43 21         |
 
-Other phone numbers work too: in development (`SMS_PROVIDER=console`) the OTP is printed to the server log.
+Other phone numbers work too: in development (`SMS_PROVIDER=console`) the OTP is printed to the server log. In
+production the phone tab is shown only once real SMS delivery (Eskiz) is configured; until then sign-in is by e-mail.
 
 ## Configuration & integrations
 
@@ -208,6 +209,18 @@ against `next start`.
 
 **Vercel.** Import the repository, set the environment variables from `.env.example`, deploy. Crons from
 `vercel.json` are picked up automatically. Apply migrations with `supabase db push` before deploying schema changes.
+
+**Netlify.** `netlify.toml` builds with `pnpm build`; Netlify's Next.js runtime turns pages, Server Actions and
+route handlers into functions and `src/proxy.ts` into middleware. Hourly maintenance and the nightly re-index run as
+scheduled functions (`netlify/functions/`). Set the variables from `.env.example` in the Netlify UI (mark
+`DATABASE_URL`, `CRON_SECRET`, `IP_HASH_SALT` and `SUPABASE_SERVICE_ROLE_KEY` as secret) plus
+`CLIENT_IP_HEADER=x-nf-client-connection-ip`. Use Supabase's transaction pooler (port 6543) for `DATABASE_URL` and
+put the database in the same region as the functions (Netlify default: US East / Ohio → Supabase `us-east-2`).
+Function requests are capped at ~4.5 MB of binary data; the uploaders downscale photos in the browser to stay below it.
+
+**Demo data on a hosted project.** `scripts/seed-hosted.ts` needs only the public URL and anon key: `users` writes SQL
+for the demo accounts (run it in the SQL editor), `data` signs in as each demo owner, uploads the photos into their own
+storage folders and writes the listings SQL. Give the admin/moderator accounts their own passwords on a public site.
 
 **Docker.**
 

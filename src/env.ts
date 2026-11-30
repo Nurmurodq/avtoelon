@@ -18,7 +18,9 @@ const optional = z
 const serverSchema = z.object({
   NODE_ENV: z.enum(["development", "test", "production"]).default("development"),
   DATABASE_URL: z.string().url(),
-  SUPABASE_SERVICE_ROLE_KEY: z.string().min(20),
+  DATABASE_POOL_MAX: z.coerce.number().int().min(1).max(50).optional(),
+  // Optional: only auth administration (instant session revocation on ban) and seeding need it.
+  SUPABASE_SERVICE_ROLE_KEY: optional,
   NEXT_PUBLIC_SUPABASE_URL: z.string().url(),
   NEXT_PUBLIC_SUPABASE_ANON_KEY: z.string().min(20),
   NEXT_PUBLIC_SITE_URL: z.string().url().default("http://localhost:3000"),
@@ -86,6 +88,9 @@ export const env = new Proxy({} as ServerEnv, {
 });
 
 export const integrations = {
+  get supabaseAdmin() {
+    return Boolean(env.SUPABASE_SERVICE_ROLE_KEY);
+  },
   get redis() {
     return Boolean(env.UPSTASH_REDIS_REST_URL && env.UPSTASH_REDIS_REST_TOKEN);
   },
@@ -97,6 +102,10 @@ export const integrations = {
   },
   get sms() {
     return env.SMS_PROVIDER === "eskiz" && Boolean(env.ESKIZ_EMAIL && env.ESKIZ_PASSWORD);
+  },
+  /** Phone OTP login: real SMS delivery, or development (codes are printed to the server log). */
+  get phoneAuth() {
+    return this.sms || env.NODE_ENV !== "production" || process.env.PHONE_AUTH_ENABLED === "1";
   },
   get click() {
     return Boolean(env.CLICK_SERVICE_ID && env.CLICK_MERCHANT_ID && env.CLICK_SECRET_KEY);
