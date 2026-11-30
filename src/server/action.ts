@@ -84,6 +84,8 @@ export function createAction<S extends z.ZodType | undefined, A extends AuthLeve
       if (actionError.code === "INTERNAL") {
         console.error("[action] unexpected error", error);
         Sentry.captureException(error);
+      } else if (process.env.NODE_ENV !== "production") {
+        console.warn(`[action] ${actionError.code}`, actionError.fields ?? "", (error as Error)?.message ?? "");
       }
       return { ok: false, error: actionError };
     }

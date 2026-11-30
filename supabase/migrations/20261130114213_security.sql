@@ -241,9 +241,25 @@ begin
     if new.owner_id is distinct from (select auth.uid()) then
       raise exception 'Owner mismatch' using errcode = '42501';
     end if;
-    if new.status = 'pending' then
-      new.submitted_at := now();
-    end if;
+    -- server-controlled columns can never be chosen by the client
+    new.rejection_reason := null;
+    new.cover_image_url := null;
+    new.images_count := 0;
+    new.views_count := 0;
+    new.favorites_count := 0;
+    new.phone_reveals_count := 0;
+    new.featured_until := null;
+    new.top_until := null;
+    new.urgent_until := null;
+    new.bumped_at := null;
+    new.published_at := null;
+    new.expires_at := null;
+    new.sold_at := null;
+    new.deleted_at := null;
+    new.fingerprint := null;
+    new.created_at := now();
+    new.updated_at := now();
+    new.submitted_at := case when new.status = 'pending' then now() else null end;
     return new;
   end if;
 
@@ -335,6 +351,9 @@ begin
     end if;
     new.status := 'pending';
     new.verified_at := null;
+    new.status_reason := null;
+    new.created_at := now();
+    new.updated_at := now();
     return new;
   end if;
 
@@ -544,6 +563,79 @@ revoke execute on function public.find_similar_vehicle_images(bigint[], uuid, in
 --> statement-breakpoint
 
 -- -----------------------------------------------------------------------------
+-- Insert guards: end users may only choose "content" columns. Server-managed
+-- columns are forced to safe values (table-level INSERT is granted because
+-- PostgreSQL checks privileges on every column named in an INSERT statement).
+-- -----------------------------------------------------------------------------
+
+create or replace function public.insert_guard()
+returns trigger
+language plpgsql
+security definer
+set search_path = ''
+as $$
+begin
+  if not public.is_end_user_request() then
+    return new;
+  end if;
+
+  if tg_table_name = 'conversations' then
+    new.last_message_at := null;
+    new.last_message_preview := null;
+    new.last_sender_id := null;
+    new.buyer_last_read_at := now();
+    new.seller_last_read_at := null;
+    new.created_at := now();
+  elsif tg_table_name = 'messages' then
+    new.created_at := now();
+  elsif tg_table_name = 'reports' then
+    new.status := 'open';
+    new.handled_by := null;
+    new.handled_at := null;
+    new.resolution_note := null;
+    new.created_at := now();
+  elsif tg_table_name = 'payments' then
+    new.status := 'pending';
+    new.provider_transaction_id := null;
+    new.provider_state := null;
+    new.provider_create_time := null;
+    new.provider_perform_time := null;
+    new.provider_cancel_time := null;
+    new.cancel_reason := null;
+    new.metadata := '{}'::jsonb;
+    new.paid_at := null;
+    new.created_at := now();
+    new.updated_at := now();
+  elsif tg_table_name = 'vehicle_images' then
+    new.created_at := now();
+  elsif tg_table_name = 'favorites' then
+    new.created_at := now();
+  end if;
+  return new;
+end;
+$$;
+--> statement-breakpoint
+
+create trigger conversations_insert_guard before insert on public.conversations
+  for each row execute function public.insert_guard();
+--> statement-breakpoint
+create trigger messages_insert_guard before insert on public.messages
+  for each row execute function public.insert_guard();
+--> statement-breakpoint
+create trigger reports_insert_guard before insert on public.reports
+  for each row execute function public.insert_guard();
+--> statement-breakpoint
+create trigger payments_insert_guard before insert on public.payments
+  for each row execute function public.insert_guard();
+--> statement-breakpoint
+create trigger vehicle_images_insert_guard before insert on public.vehicle_images
+  for each row execute function public.insert_guard();
+--> statement-breakpoint
+create trigger favorites_insert_guard before insert on public.favorites
+  for each row execute function public.insert_guard();
+--> statement-breakpoint
+
+-- -----------------------------------------------------------------------------
 -- Public profile view: only non-sensitive columns (no phone / email)
 -- -----------------------------------------------------------------------------
 
@@ -589,12 +681,7 @@ grant select (
   created_at, updated_at
 ) on public.vehicles to anon, authenticated;
 --> statement-breakpoint
-grant insert (
-  owner_id, dealership_id, brand_id, model_id, trim, year, mileage_km, price, currency, price_usd,
-  is_negotiable, exchange_possible, credit_available, body_type, fuel_type, transmission, drive_type,
-  condition, paint_condition, engine_volume, power_hp, color, owners_count, vin, customs_cleared,
-  description, features, region_code, city, contact_phone, show_phone, status
-) on public.vehicles to authenticated;
+grant insert on public.vehicles to authenticated;
 --> statement-breakpoint
 grant update (
   dealership_id, brand_id, model_id, trim, year, mileage_km, price, currency, price_usd,
@@ -607,8 +694,7 @@ grant update (
 
 grant select on public.vehicle_images to anon, authenticated;
 --> statement-breakpoint
-grant insert (vehicle_id, owner_id, storage_path, url_lg, url_sm, width, height, position, dhash, blur_data_url)
-  on public.vehicle_images to authenticated;
+grant insert on public.vehicle_images to authenticated;
 --> statement-breakpoint
 grant update (position) on public.vehicle_images to authenticated;
 --> statement-breakpoint
@@ -622,10 +708,7 @@ grant select (
   created_at, updated_at
 ) on public.dealerships to anon, authenticated;
 --> statement-breakpoint
-grant insert (
-  owner_id, slug, name, legal_name, tin, description, logo_url, cover_url, phone, email, website,
-  telegram, region_code, city, address, working_hours
-) on public.dealerships to authenticated;
+grant insert on public.dealerships to authenticated;
 --> statement-breakpoint
 grant update (
   name, legal_name, tin, description, logo_url, cover_url, phone, email, website, telegram,
@@ -645,11 +728,11 @@ grant select, insert, delete on public.favorites to authenticated;
 
 grant select on public.conversations to authenticated;
 --> statement-breakpoint
-grant insert (vehicle_id, buyer_id, seller_id) on public.conversations to authenticated;
+grant insert on public.conversations to authenticated;
 --> statement-breakpoint
 grant select on public.messages to authenticated;
 --> statement-breakpoint
-grant insert (conversation_id, sender_id, body) on public.messages to authenticated;
+grant insert on public.messages to authenticated;
 --> statement-breakpoint
 
 grant select, delete on public.notifications to authenticated;
@@ -659,12 +742,12 @@ grant update (read_at) on public.notifications to authenticated;
 
 grant select on public.reports to authenticated;
 --> statement-breakpoint
-grant insert (reporter_id, target_type, target_id, reason, details) on public.reports to authenticated;
+grant insert on public.reports to authenticated;
 --> statement-breakpoint
 
 grant select on public.payments to authenticated;
 --> statement-breakpoint
-grant insert (user_id, provider, amount_uzs, plan_id, vehicle_id, description) on public.payments to authenticated;
+grant insert on public.payments to authenticated;
 --> statement-breakpoint
 
 grant select on public.vehicle_promotions to authenticated;

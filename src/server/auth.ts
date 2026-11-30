@@ -1,6 +1,7 @@
 import "server-only";
 
 import { eq } from "drizzle-orm";
+import { connection } from "next/server";
 import { cache } from "react";
 
 import { db } from "@/db";
@@ -27,6 +28,8 @@ export type SessionUser = {
  * from the database, never from client-controlled metadata.
  */
 export const getSessionUser = cache(async (): Promise<SessionUser | null> => {
+  // Session validation compares token expiry with the current time → request-time only.
+  await connection();
   const supabase = await createSupabaseServerClient();
   const { data, error } = await supabase.auth.getClaims();
   const userId = data?.claims?.sub as string | undefined;

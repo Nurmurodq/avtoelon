@@ -304,6 +304,7 @@
       // Allow/disallow the phone provider. When false, users can't sign up or sign in with SMS.
       // To block new signups only, set enable_signup = false under [auth] instead.
       "enabled": true,
+      "enable_signup": true,
       // If enabled, users need to confirm their phone number before signing in.
       "enable_confirmations": false,
       // Template for sending OTP to users
@@ -320,12 +321,13 @@
       },
 
       // Configure one of the supported SMS providers: `twilio`, `twilio_verify`, `messagebird`, `textlocal`, `vonage`.
+      // Placeholder provider: the CLI only enables phone auth when a built-in provider is set.
+      // It is never used because the Send SMS hook (Eskiz.uz) below takes precedence.
       "twilio": {
-        "enabled": false,
-        "account_sid": "",
-        "message_service_sid": "",
-        // DO NOT commit your Twilio auth token to git. Use environment variable substitution instead:
-        "auth_token": "env(SUPABASE_AUTH_SMS_TWILIO_AUTH_TOKEN)"
+        "enabled": true,
+        "account_sid": "ACplaceholder",
+        "message_service_sid": "MGplaceholder",
+        "auth_token": "placeholder"
       }
     },
 

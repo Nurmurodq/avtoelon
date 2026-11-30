@@ -96,3 +96,13 @@ export const markConversationReadAction = createAction(
     return { ok: true };
   },
 );
+
+/** Messages newer than `after` (gap backfill when a Realtime channel (re)subscribes). */
+export const fetchNewMessagesAction = createAction(
+  { auth: "user", schema: z.object({ conversationId: z.string().uuid(), after: z.string().datetime().nullable() }) },
+  async ({ conversationId, after }, { user }) => {
+    const { getMessages } = await import("./queries");
+    const list = await getMessages(user.id, conversationId);
+    return after ? list.filter((m) => m.createdAt > after) : list;
+  },
+);
