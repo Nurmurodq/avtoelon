@@ -61,7 +61,7 @@ export function ChatThread({ conversation, userId, initialMessages }: { conversa
           );
         },
       )
-      .subscribe((status) => {
+      .subscribe((status: string) => {
         if (status !== "SUBSCRIBED") return;
         // Backfill anything that arrived before the channel was joined (or during a reconnect).
         const after = messagesRef.current.filter((m) => !m.pending).at(-1)?.createdAt ?? null;
